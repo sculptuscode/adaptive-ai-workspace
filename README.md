@@ -13,7 +13,7 @@ lesson, with a written reason, whether it fits; only those lessons are injected.
 - **Agent:** Claude Code CLI in headless mode (`claude -p`), signed in with an existing subscription.
   No API key.
 - **Task environment:** data-analysis questions on the public UCI *Online Retail* dataset
-  (541,909 real transactions, CC BY 4.0). The data has real quirks: postage and fee lines mixed
+  (541,909 retail line items across 25,900 invoices, CC BY 4.0). The data has real quirks: postage and fee lines mixed
   with products, cancellations, guest checkouts without a customer ID, Ireland stored as `EIRE`,
   and a final month that stops on 9 December 2011.
 - **Memory:** one SQLite file. No vector database.

@@ -65,6 +65,15 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 32px 64px; }
 .bars li.lead .bar-label { color: var(--text); font-weight: 500; }
 .bars li.lead .bar span { background: var(--accent); }
 .bars li.lead .bar-fig { color: var(--accent-ink); }
+.bars li.matched .bar-label { color: var(--text); }
+.bars li.matched .bar span { background: var(--text-2); }
+.pilot-all { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.pilot-all-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pilot-all-head h3 { font-size: 13px; line-height: 18px; color: var(--text); font-weight: 500; }
+.pilot-all-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; font-size: 13px; }
+.pilot-all-list li { display: flex; justify-content: space-between; gap: 8px; color: var(--text-2); }
+.pilot-all-list .pa-fig { font: 500 13px/18px var(--mono); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 520px) { .pilot-all-list { grid-template-columns: 1fr; } }
 
 /* how it works, one line */
 .steps { list-style: none; margin: 0; padding: 16px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }

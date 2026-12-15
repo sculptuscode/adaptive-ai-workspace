@@ -139,22 +139,48 @@ function renderChain() {
 
 function renderHeadline() {
   const t = R.summary.test || {};
-  const rows = ORDER.filter((c) => t[c]).map((c) => ({ c, ...t[c] }))
-    .sort((a, b) => b.correct - a.correct || (b.c === "adaptive") - (a.c === "adaptive"));
-  $("#headline").innerHTML = rows.map((d) => `<li class="${d.c === "adaptive" ? "lead" : ""}">
-      <span class="bar-label">${esc(COND[d.c])}</span><span class="bar-fig">${d.correct}/${d.runs}</span>
-      <span class="bar" aria-hidden="true"><span style="width:${(100 * d.correct / d.runs).toFixed(1)}%"></span></span></li>`).join("");
-  const n = rows[0]?.runs || 0;
-  $("#result-scope").textContent = `${n / 2} held-out questions × 2 runs · no hints · one small pilot`;
+  const matrix = R.summary.matrix || {};
+  const lflTasks = ["T1", "T5"].filter((tid) => matrix[tid]);
+  const lflLabel = {
+    adaptive: "Adaptive memory",
+    full: "Full context",
+    notes: "Curated notes (upper-bound control)",
+    off: "Memory off",
+    native: "Claude Code auto memory (headless, 1 config)",
+  };
+  const lflRank = { adaptive: 0, full: 1, notes: 2, native: 3, off: 4 };
+  const lflRows = ORDER.filter((c) => t[c]).map((c) => {
+    const runs = lflTasks.flatMap((tid) => matrix[tid]?.[c] || []);
+    return { c, correct: runs.filter((x) => x.correct).length, runs: runs.length };
+  }).sort((a, b) => b.correct - a.correct || lflRank[a.c] - lflRank[b.c]);
+
+  $("#headline").innerHTML = lflRows.map((d) => `<li class="${d.c === "adaptive" ? "lead" : d.c === "full" ? "matched" : ""}">
+      <span class="bar-label">${esc(lflLabel[d.c] || COND[d.c])}</span><span class="bar-fig">${d.correct}/${d.runs}</span>
+      <span class="bar" aria-hidden="true"><span style="width:${d.runs ? (100 * d.correct / d.runs).toFixed(1) : 0}%"></span></span></li>`).join("");
+
+  const lflCount = lflTasks.length;
+  const reps = R.meta?.reps || 2;
+  $("#result-scope").textContent = `Shared revenue rule given identically to every track · ${lflCount} questions × ${reps} runs · no hints`;
+
+  const allRows = ORDER.filter((c) => t[c]).map((c) => ({ c, ...t[c] }))
+    .sort((a, b) => b.correct - a.correct || lflRank[a.c] - lflRank[b.c]);
+  const allEl = $("#headline-all");
+  if (allEl) {
+    allEl.innerHTML = allRows.map((d) => {
+      const star = d.c === "adaptive" ? "*" : "";
+      return `<li><span class="pa-label">${esc(COND[d.c])}</span><span class="pa-fig">${d.correct}/${d.runs}${star}</span></li>`;
+    }).join("");
+  }
+
   const a = t.adaptive, o = t.off;
   if (a && o) {
     const tok = Math.round(100 * ((a.mean_input_tokens + a.mean_overhead_input_tokens) / o.mean_input_tokens - 1));
     const sec = (a.mean_seconds + a.mean_overhead_seconds - o.mean_seconds).toFixed(0);
-    $("#result-cost").textContent = `Same model, tools and budget cap in every condition. Adaptive memory cost ${tok}% more input tokens and ${sec} s more per task than memory off`;
+    $("#result-cost").textContent = `Dataset: UCI Online Retail (541,909 retail line items across 25,900 invoices). Same model and tools in every condition; adaptive selection added ${tok}% input tokens and ${sec} s/task vs memory off.`;
   }
-  $("#result-caveat").innerHTML = `Not a like-for-like contest: only the adaptive track was told the complete-months rule while learning, and curated notes hold every rule. <a href="#evaluation">How to read the numbers</a>`;
+  $("#result-caveat").innerHTML = `*Not a headline ranking: only the adaptive track missed L4 and received the complete-months correction needed for T4, and curated notes hold all four rules. <a href="#evaluation">Read full matrix &amp; limits</a>`;
   $("#replay-note").textContent = STATIC
-    ? "This page replays recorded runs from a pilot evaluation. It cannot run a model or change any memory."
+    ? "Recorded replay from a small pre-registered pilot (4 learning tasks, 6 held-out questions × 2 runs)."
     : "Overview, Memory and Evaluation replay recorded runs. Only the Live run tab runs a model, on this machine.";
 }
 

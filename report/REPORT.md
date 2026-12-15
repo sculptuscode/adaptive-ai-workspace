@@ -9,7 +9,7 @@ is described separately and was not applied while `pilot1` ran.
 ## What was built
 
 A memory layer around an existing coding agent. Claude Code runs data-analysis questions in
-headless mode against a real public dataset (UCI *Online Retail*, 541,909 transactions). After a
+headless mode against a real public dataset (UCI *Online Retail*, 541,909 retail line items across 25,900 invoices). After a
 task ends, the system extracts at most three reusable lessons from the transcript. Each lesson has a
 rule, the conditions under which it applies, its exceptions, and a verbatim evidence quote. Lessons
 live in SQLite. Before a new task, a selector reads the active lessons and decides, per lesson and
