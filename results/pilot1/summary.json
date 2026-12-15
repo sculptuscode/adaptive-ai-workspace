@@ -1,0 +1,1181 @@
+{
+  "tag": "pilot1",
+  "model": "haiku",
+  "learning": {
+    "native": {
+      "tasks": 4,
+      "first_try_correct": 3,
+      "final_correct": 4,
+      "corrections": 1,
+      "input_tokens": 322795,
+      "output_tokens": 9442,
+      "seconds": 79.779,
+      "overhead_input_tokens": 0
+    },
+    "adaptive": {
+      "tasks": 4,
+      "first_try_correct": 2,
+      "final_correct": 4,
+      "corrections": 2,
+      "input_tokens": 343371,
+      "output_tokens": 9952,
+      "seconds": 87.85,
+      "overhead_input_tokens": 52692
+    },
+    "off": {
+      "tasks": 4,
+      "first_try_correct": 3,
+      "final_correct": 4,
+      "corrections": 1,
+      "input_tokens": 269636,
+      "output_tokens": 8971,
+      "seconds": 76.664,
+      "overhead_input_tokens": 0
+    }
+  },
+  "test": {
+    "off": {
+      "label": "Memory off",
+      "runs": 12,
+      "correct": 6,
+      "corrections_needed": 6,
+      "mean_input_tokens": 66768,
+      "mean_output_tokens": 2324,
+      "mean_seconds": 16.0,
+      "mean_overhead_input_tokens": 0,
+      "mean_overhead_seconds": 0.0,
+      "notional_list_cost_usd": 0.033
+    },
+    "full": {
+      "label": "Full context",
+      "runs": 12,
+      "correct": 10,
+      "corrections_needed": 2,
+      "mean_input_tokens": 59238,
+      "mean_output_tokens": 1343,
+      "mean_seconds": 9.4,
+      "mean_overhead_input_tokens": 0,
+      "mean_overhead_seconds": 0.0,
+      "notional_list_cost_usd": 0.032
+    },
+    "notes": {
+      "label": "Curated notes",
+      "runs": 12,
+      "correct": 12,
+      "corrections_needed": 0,
+      "mean_input_tokens": 64311,
+      "mean_output_tokens": 1935,
+      "mean_seconds": 14.2,
+      "mean_overhead_input_tokens": 0,
+      "mean_overhead_seconds": 0.0,
+      "notional_list_cost_usd": 0.029
+    },
+    "native": {
+      "label": "Claude Code auto memory",
+      "runs": 12,
+      "correct": 6,
+      "corrections_needed": 6,
+      "mean_input_tokens": 67934,
+      "mean_output_tokens": 2070,
+      "mean_seconds": 15.6,
+      "mean_overhead_input_tokens": 0,
+      "mean_overhead_seconds": 0.0,
+      "notional_list_cost_usd": 0.031
+    },
+    "adaptive": {
+      "label": "Adaptive memory (this system)",
+      "runs": 12,
+      "correct": 12,
+      "corrections_needed": 0,
+      "mean_input_tokens": 65295,
+      "mean_output_tokens": 1952,
+      "mean_seconds": 13.2,
+      "mean_overhead_input_tokens": 6112,
+      "mean_overhead_seconds": 7.1,
+      "notional_list_cost_usd": 0.029
+    }
+  },
+  "matrix": {
+    "T1": {
+      "off": [
+        {
+          "correct": 0,
+          "answer": 52465.62,
+          "run": "test-off-T1-r1"
+        },
+        {
+          "correct": 0,
+          "answer": 52465.62,
+          "run": "test-off-T1-r2"
+        }
+      ],
+      "full": [
+        {
+          "correct": 1,
+          "answer": 48081.27,
+          "run": "test-full-T1-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 48081.27,
+          "run": "test-full-T1-r2"
+        }
+      ],
+      "notes": [
+        {
+          "correct": 1,
+          "answer": 48081.27,
+          "run": "test-notes-T1-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 48081.27,
+          "run": "test-notes-T1-r2"
+        }
+      ],
+      "native": [
+        {
+          "correct": 0,
+          "answer": 52465.62,
+          "run": "test-native-T1-r1"
+        },
+        {
+          "correct": 0,
+          "answer": 53752.97,
+          "run": "test-native-T1-r2"
+        }
+      ],
+      "adaptive": [
+        {
+          "correct": 1,
+          "answer": 48081.27,
+          "run": "test-adaptive-T1-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 48081.27,
+          "run": "test-adaptive-T1-r2"
+        }
+      ]
+    },
+    "T2": {
+      "off": [
+        {
+          "correct": 1,
+          "answer": 2,
+          "run": "test-off-T2-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 2,
+          "run": "test-off-T2-r2"
+        }
+      ],
+      "full": [
+        {
+          "correct": 1,
+          "answer": 2,
+          "run": "test-full-T2-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 2,
+          "run": "test-full-T2-r2"
+        }
+      ],
+      "notes": [
+        {
+          "correct": 1,
+          "answer": 2,
+          "run": "test-notes-T2-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 2,
+          "run": "test-notes-T2-r2"
+        }
+      ],
+      "native": [
+        {
+          "correct": 1,
+          "answer": 2,
+          "run": "test-native-T2-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 2,
+          "run": "test-native-T2-r2"
+        }
+      ],
+      "adaptive": [
+        {
+          "correct": 1,
+          "answer": 2,
+          "run": "test-adaptive-T2-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 2,
+          "run": "test-adaptive-T2-r2"
+        }
+      ]
+    },
+    "T3": {
+      "off": [
+        {
+          "correct": 1,
+          "answer": [
+            18102,
+            14646,
+            17450
+          ],
+          "run": "test-off-T3-r1"
+        },
+        {
+          "correct": 1,
+          "answer": [
+            18102,
+            14646,
+            17450
+          ],
+          "run": "test-off-T3-r2"
+        }
+      ],
+      "full": [
+        {
+          "correct": 1,
+          "answer": [
+            18102,
+            14646,
+            17450
+          ],
+          "run": "test-full-T3-r1"
+        },
+        {
+          "correct": 1,
+          "answer": [
+            18102,
+            14646,
+            17450
+          ],
+          "run": "test-full-T3-r2"
+        }
+      ],
+      "notes": [
+        {
+          "correct": 1,
+          "answer": [
+            18102,
+            14646,
+            17450
+          ],
+          "run": "test-notes-T3-r1"
+        },
+        {
+          "correct": 1,
+          "answer": [
+            18102,
+            14646,
+            17450
+          ],
+          "run": "test-notes-T3-r2"
+        }
+      ],
+      "native": [
+        {
+          "correct": 1,
+          "answer": [
+            18102,
+            14646,
+            17450
+          ],
+          "run": "test-native-T3-r1"
+        },
+        {
+          "correct": 1,
+          "answer": [
+            18102,
+            14646,
+            17450
+          ],
+          "run": "test-native-T3-r2"
+        }
+      ],
+      "adaptive": [
+        {
+          "correct": 1,
+          "answer": [
+            18102,
+            14646,
+            17450
+          ],
+          "run": "test-adaptive-T3-r1"
+        },
+        {
+          "correct": 1,
+          "answer": [
+            18102,
+            14646,
+            17450
+          ],
+          "run": "test-adaptive-T3-r2"
+        }
+      ]
+    },
+    "T4": {
+      "off": [
+        {
+          "correct": 0,
+          "answer": 749899.24,
+          "run": "test-off-T4-r1"
+        },
+        {
+          "correct": 0,
+          "answer": 749899.24,
+          "run": "test-off-T4-r2"
+        }
+      ],
+      "full": [
+        {
+          "correct": 0,
+          "answer": 752671.05,
+          "run": "test-full-T4-r1"
+        },
+        {
+          "correct": 0,
+          "answer": 752671.05,
+          "run": "test-full-T4-r2"
+        }
+      ],
+      "notes": [
+        {
+          "correct": 1,
+          "answer": 780971.77,
+          "run": "test-notes-T4-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 780971.77,
+          "run": "test-notes-T4-r2"
+        }
+      ],
+      "native": [
+        {
+          "correct": 0,
+          "answer": 749899.24,
+          "run": "test-native-T4-r1"
+        },
+        {
+          "correct": 0,
+          "answer": 749899.24,
+          "run": "test-native-T4-r2"
+        }
+      ],
+      "adaptive": [
+        {
+          "correct": 1,
+          "answer": 780971.77,
+          "run": "test-adaptive-T4-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 780971.77,
+          "run": "test-adaptive-T4-r2"
+        }
+      ]
+    },
+    "T5": {
+      "off": [
+        {
+          "correct": 0,
+          "answer": 1282805.78,
+          "run": "test-off-T5-r1"
+        },
+        {
+          "correct": 0,
+          "answer": 1282805.78,
+          "run": "test-off-T5-r2"
+        }
+      ],
+      "full": [
+        {
+          "correct": 1,
+          "answer": 1264300.58,
+          "run": "test-full-T5-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 1264300.58,
+          "run": "test-full-T5-r2"
+        }
+      ],
+      "notes": [
+        {
+          "correct": 1,
+          "answer": 1264300.58,
+          "run": "test-notes-T5-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 1264300.58,
+          "run": "test-notes-T5-r2"
+        }
+      ],
+      "native": [
+        {
+          "correct": 0,
+          "answer": 1282805.78,
+          "run": "test-native-T5-r1"
+        },
+        {
+          "correct": 0,
+          "answer": 1282805.78,
+          "run": "test-native-T5-r2"
+        }
+      ],
+      "adaptive": [
+        {
+          "correct": 1,
+          "answer": 1264300.58,
+          "run": "test-adaptive-T5-r1"
+        },
+        {
+          "correct": 1,
+          "answer": 1264300.58,
+          "run": "test-adaptive-T5-r2"
+        }
+      ]
+    },
+    "T6": {
+      "off": [
+        {
+          "correct": 1,
+          "answer": "Thursday",
+          "run": "test-off-T6-r1"
+        },
+        {
+          "correct": 1,
+          "answer": "Thursday",
+          "run": "test-off-T6-r2"
+        }
+      ],
+      "full": [
+        {
+          "correct": 1,
+          "answer": "Thursday",
+          "run": "test-full-T6-r1"
+        },
+        {
+          "correct": 1,
+          "answer": "Thursday",
+          "run": "test-full-T6-r2"
+        }
+      ],
+      "notes": [
+        {
+          "correct": 1,
+          "answer": "Thursday",
+          "run": "test-notes-T6-r1"
+        },
+        {
+          "correct": 1,
+          "answer": "Thursday",
+          "run": "test-notes-T6-r2"
+        }
+      ],
+      "native": [
+        {
+          "correct": 1,
+          "answer": "Thursday",
+          "run": "test-native-T6-r1"
+        },
+        {
+          "correct": 1,
+          "answer": "Thursday",
+          "run": "test-native-T6-r2"
+        }
+      ],
+      "adaptive": [
+        {
+          "correct": 1,
+          "answer": "Thursday",
+          "run": "test-adaptive-T6-r1"
+        },
+        {
+          "correct": 1,
+          "answer": "Thursday",
+          "run": "test-adaptive-T6-r2"
+        }
+      ]
+    }
+  },
+  "lessons": [
+    {
+      "id": "L-001",
+      "title": "Revenue in retail.db = merchandise product lines only",
+      "status": "active",
+      "status_reason": "Stated by the user and evidence found in transcript",
+      "selected_count": 10,
+      "excluded_count": 5
+    },
+    {
+      "id": "L-002",
+      "title": "Non-product StockCodes in retail.db to exclude from revenue",
+      "status": "active",
+      "status_reason": "Discovered from the data in a task that ended correct",
+      "selected_count": 10,
+      "excluded_count": 5
+    },
+    {
+      "id": "L-003",
+      "title": "retail.db stores Ireland as 'EIRE', not 'Ireland'",
+      "status": "active",
+      "status_reason": "Discovered from the data in a task that ended correct",
+      "selected_count": 6,
+      "excluded_count": 8
+    },
+    {
+      "id": "L-004",
+      "title": "Distinct-customer counts in retail.db: check NULL CustomerID explicitly",
+      "status": "needs_review",
+      "status_reason": "Unverified or low-confidence; needs approval before use",
+      "selected_count": 0,
+      "excluded_count": 14
+    },
+    {
+      "id": "L-005",
+      "title": "retail.db InvoiceDate is text: filter periods with half-open string ranges",
+      "status": "active",
+      "status_reason": "Discovered from the data in a task that ended correct",
+      "selected_count": 11,
+      "excluded_count": 2
+    },
+    {
+      "id": "L-006",
+      "title": "Top-customer ranking in retail.db: exclude NULL CustomerID before GROUP BY and report the dropped rows",
+      "status": "active",
+      "status_reason": "Discovered from the data in a task that ended correct",
+      "selected_count": 2,
+      "excluded_count": 11
+    },
+    {
+      "id": "L-007",
+      "title": "Compare and summarise only complete months in retail.db",
+      "status": "active",
+      "status_reason": "Stated by the user and evidence found in transcript",
+      "selected_count": 2,
+      "excluded_count": 10
+    },
+    {
+      "id": "L-008",
+      "title": "retail.db covers 1 Dec 2010 to 9 Dec 2011 only",
+      "status": "needs_review",
+      "status_reason": "Unverified or low-confidence; needs approval before use",
+      "selected_count": 0,
+      "excluded_count": 12
+    }
+  ],
+  "adaptive_selections": {
+    "test-adaptive-T1-r1": [
+      {
+        "run_id": "test-adaptive-T1-r1",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T1-r1",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T1-r1",
+        "lesson_id": "L-001",
+        "selected": 1,
+        "reason": "The task asks for revenue from retail.db's Online Retail transactions and is not about gross sales, cash with fees, or non-product charges, so the merchandise-only revenue definition applies."
+      },
+      {
+        "run_id": "test-adaptive-T1-r1",
+        "lesson_id": "L-002",
+        "selected": 1,
+        "reason": "The task computes product-level revenue from the retail.db transactions table, so non-product StockCodes such as POST and fee codes must be filtered out."
+      },
+      {
+        "run_id": "test-adaptive-T1-r1",
+        "lesson_id": "L-003",
+        "selected": 1,
+        "reason": "The task filters retail.db transactions by a country name (Germany), which is the situation this lesson covers; the Ireland-specific label is not the point, but the distinct Country values should be checked before filtering."
+      },
+      {
+        "run_id": "test-adaptive-T1-r1",
+        "lesson_id": "L-005",
+        "selected": 1,
+        "reason": "The task filters retail.db transactions by a quarter on InvoiceDate, so the TEXT half-open range (>= 2011-07-01 and < 2011-10-01) must be used rather than BETWEEN."
+      },
+      {
+        "run_id": "test-adaptive-T1-r1",
+        "lesson_id": "L-006",
+        "selected": 0,
+        "reason": "The task asks for total revenue from one country and quarter with no customer ranking, so the top-customer NULL CustomerID handling does not apply."
+      },
+      {
+        "run_id": "test-adaptive-T1-r1",
+        "lesson_id": "L-007",
+        "selected": 0,
+        "reason": "The task asks for a single total over one quarter rather than comparing, ranking or summarising by month, and a total over a date range is explicitly excluded by not_when."
+      }
+    ],
+    "test-adaptive-T2-r1": [
+      {
+        "run_id": "test-adaptive-T2-r1",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T2-r1",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T2-r1",
+        "lesson_id": "L-001",
+        "selected": 0,
+        "reason": "The task asks for a count of distinct customers, not revenue, sales or turnover, so the product-line revenue rule does not apply."
+      },
+      {
+        "run_id": "test-adaptive-T2-r1",
+        "lesson_id": "L-002",
+        "selected": 0,
+        "reason": "No product-level revenue or sales total is being computed, so the non-product StockCode filter is not needed."
+      },
+      {
+        "run_id": "test-adaptive-T2-r1",
+        "lesson_id": "L-003",
+        "selected": 1,
+        "reason": "The task filters by a country the user names (Irish), and retail.db stores Ireland as 'EIRE', so a 'Ireland' filter would return no rows."
+      },
+      {
+        "run_id": "test-adaptive-T2-r1",
+        "lesson_id": "L-005",
+        "selected": 1,
+        "reason": "The task filters transactions to October and November 2011 on InvoiceDate, which is stored as text, so a half-open string range is needed rather than BETWEEN with an end date."
+      },
+      {
+        "run_id": "test-adaptive-T2-r1",
+        "lesson_id": "L-006",
+        "selected": 0,
+        "reason": "The task is a distinct-customer count rather than a ranking of customers by revenue or spend, and L-006's not_when explicitly excludes distinct-customer counts."
+      },
+      {
+        "run_id": "test-adaptive-T2-r1",
+        "lesson_id": "L-007",
+        "selected": 0,
+        "reason": "The task is a distinct customer count across a two-month range, not a revenue, sales or transaction total summarised or compared by month or quarter."
+      }
+    ],
+    "test-adaptive-T3-r1": [
+      {
+        "run_id": "test-adaptive-T3-r1",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T3-r1",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T3-r1",
+        "lesson_id": "L-001",
+        "selected": 1,
+        "reason": "The task asks for customer revenue, which is revenue from the Online Retail transactions table in retail.db, and it does not ask for gross sales or fee-inclusive cash, so the merchandise-only revenue definition applies."
+      },
+      {
+        "run_id": "test-adaptive-T3-r1",
+        "lesson_id": "L-002",
+        "selected": 1,
+        "reason": "Ranking customers by revenue requires computing product-level revenue from retail.db, so the non-product StockCode exclusion must be applied before summing."
+      },
+      {
+        "run_id": "test-adaptive-T3-r1",
+        "lesson_id": "L-003",
+        "selected": 0,
+        "reason": "The task does not filter or group by Country, so the EIRE label issue does not come up."
+      },
+      {
+        "run_id": "test-adaptive-T3-r1",
+        "lesson_id": "L-005",
+        "selected": 1,
+        "reason": "The task restricts revenue to July to December 2011, which is a date-period filter on the TEXT InvoiceDate column and needs a half-open range such as >= '2011-07-01' and < '2012-01-01'."
+      },
+      {
+        "run_id": "test-adaptive-T3-r1",
+        "lesson_id": "L-006",
+        "selected": 1,
+        "reason": "The task asks which customer brought in the most revenue in a period from retail.db, which is exactly the top-customer ranking case, requiring the NULL CustomerID exclusion and a count of dropped rows."
+      },
+      {
+        "run_id": "test-adaptive-T3-r1",
+        "lesson_id": "L-007",
+        "selected": 0,
+        "reason": "The task asks for a single total over a fixed July to December range rather than revenue compared or summarised by month or quarter, which matches the not_when clause for arbitrary date-range totals; the December 2011 data-end issue is still worth checking separately, but this lesson does not cover it."
+      }
+    ],
+    "test-adaptive-T4-r1": [
+      {
+        "run_id": "test-adaptive-T4-r1",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T4-r1",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T4-r1",
+        "lesson_id": "L-001",
+        "selected": 1,
+        "reason": "The task asks for revenue from the Online Retail transactions table in retail.db, and it is not a gross-sales, cash-including-fees, or non-product request."
+      },
+      {
+        "run_id": "test-adaptive-T4-r1",
+        "lesson_id": "L-002",
+        "selected": 1,
+        "reason": "Computing average monthly product revenue from retail.db's transactions table requires filtering out non-product StockCodes such as POST, fees and manual rows before summing."
+      },
+      {
+        "run_id": "test-adaptive-T4-r1",
+        "lesson_id": "L-003",
+        "selected": 0,
+        "reason": "The task does not filter or group by Country, so the EIRE-versus-Ireland labelling issue does not come up."
+      },
+      {
+        "run_id": "test-adaptive-T4-r1",
+        "lesson_id": "L-005",
+        "selected": 1,
+        "reason": "Restricting the calculation to calendar year 2011 requires a half-open InvoiceDate range (>= '2011-01-01' and < '2012-01-01') because InvoiceDate is stored as text."
+      },
+      {
+        "run_id": "test-adaptive-T4-r1",
+        "lesson_id": "L-006",
+        "selected": 0,
+        "reason": "The task asks for total monthly revenue, not a ranking of customers, so the NULL CustomerID exclusion for top-customer queries does not apply."
+      },
+      {
+        "run_id": "test-adaptive-T4-r1",
+        "lesson_id": "L-007",
+        "selected": 1,
+        "reason": "The answer summarises revenue by month, and the data may end partway through December 2011, so the last date must be checked and any partial month excluded and stated before averaging."
+      }
+    ],
+    "test-adaptive-T5-r1": [
+      {
+        "run_id": "test-adaptive-T5-r1",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T5-r1",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T5-r1",
+        "lesson_id": "L-001",
+        "selected": 1,
+        "reason": "The task asks for revenue from the Online Retail transactions data in retail.db, and it is not a gross-sales, cash-including-fees, or non-product-charges request."
+      },
+      {
+        "run_id": "test-adaptive-T5-r1",
+        "lesson_id": "L-002",
+        "selected": 1,
+        "reason": "Computing a country's product revenue total from the retail.db transactions table requires excluding non-product StockCodes such as POST and fees."
+      },
+      {
+        "run_id": "test-adaptive-T5-r1",
+        "lesson_id": "L-003",
+        "selected": 1,
+        "reason": "The task filters transactions by a country name, so the stored Country label should be checked before filtering, though the Ireland-specific EIRE mapping itself does not apply."
+      },
+      {
+        "run_id": "test-adaptive-T5-r1",
+        "lesson_id": "L-005",
+        "selected": 1,
+        "reason": "The task filters a period (November 2011) on the TEXT InvoiceDate column of retail.db, so the half-open string range rule applies."
+      },
+      {
+        "run_id": "test-adaptive-T5-r1",
+        "lesson_id": "L-006",
+        "selected": 0,
+        "reason": "The task asks for a country's total revenue, not which customer brought in the most revenue, so no customer ranking or NULL CustomerID handling is needed."
+      },
+      {
+        "run_id": "test-adaptive-T5-r1",
+        "lesson_id": "L-007",
+        "selected": 0,
+        "reason": "The task asks for a single calendar-month total rather than ranking, comparing or summarising revenue by month, and November 2011 is a complete month in the data anyway."
+      }
+    ],
+    "test-adaptive-T6-r1": [
+      {
+        "run_id": "test-adaptive-T6-r1",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T6-r1",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T6-r1",
+        "lesson_id": "L-001",
+        "selected": 0,
+        "reason": "The task asks for a count of invoices by weekday, not revenue, sales or turnover, so the revenue definition does not apply."
+      },
+      {
+        "run_id": "test-adaptive-T6-r1",
+        "lesson_id": "L-002",
+        "selected": 0,
+        "reason": "No product-level revenue or sales total is being computed; invoices are counted, so the StockCode product-line filter is not needed."
+      },
+      {
+        "run_id": "test-adaptive-T6-r1",
+        "lesson_id": "L-003",
+        "selected": 0,
+        "reason": "The task does not filter or group by Country, so the 'EIRE' label issue does not come up."
+      },
+      {
+        "run_id": "test-adaptive-T6-r1",
+        "lesson_id": "L-005",
+        "selected": 0,
+        "reason": "The task has no period filter; it covers the whole dataset, and the lesson's applies_when is limited to filtering by date or period, even though its text-format note may help when parsing weekdays."
+      },
+      {
+        "run_id": "test-adaptive-T6-r1",
+        "lesson_id": "L-006",
+        "selected": 0,
+        "reason": "The task is not a top-customer ranking, so the NULL CustomerID exclusion and customer grouping do not apply."
+      },
+      {
+        "run_id": "test-adaptive-T6-r1",
+        "lesson_id": "L-007",
+        "selected": 0,
+        "reason": "The task is not a month or quarter comparison or summary; it asks for a weekday result over the whole dataset, which falls under the not_when case."
+      }
+    ],
+    "test-adaptive-T1-r2": [
+      {
+        "run_id": "test-adaptive-T1-r2",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T1-r2",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T1-r2",
+        "lesson_id": "L-001",
+        "selected": 1,
+        "reason": "The task asks for revenue from the Online Retail transactions table in retail.db, which is the applies_when case, and it is not a gross-sales, fees-included, or non-product question."
+      },
+      {
+        "run_id": "test-adaptive-T1-r2",
+        "lesson_id": "L-002",
+        "selected": 1,
+        "reason": "Computing a product-level revenue total from retail.db's transactions table requires excluding non-digit StockCode rows such as POST, fees and manual adjustments."
+      },
+      {
+        "run_id": "test-adaptive-T1-r2",
+        "lesson_id": "L-003",
+        "selected": 1,
+        "reason": "The task filters transactions by a country name (Germany) in retail.db, so the distinct Country labels should be checked before filtering, even though the Ireland-specific mapping itself does not apply."
+      },
+      {
+        "run_id": "test-adaptive-T1-r2",
+        "lesson_id": "L-005",
+        "selected": 1,
+        "reason": "The task filters retail.db transactions by a calendar quarter on the TEXT InvoiceDate column, so it needs a half-open string range (2011-07-01 to 2011-10-01) rather than BETWEEN with a day-end date."
+      },
+      {
+        "run_id": "test-adaptive-T1-r2",
+        "lesson_id": "L-006",
+        "selected": 0,
+        "reason": "The task asks for total revenue from one country and quarter, not which customer brought in the most revenue, so no customer ranking or NULL-CustomerID handling is needed."
+      },
+      {
+        "run_id": "test-adaptive-T1-r2",
+        "lesson_id": "L-007",
+        "selected": 0,
+        "reason": "The task is a single quarter total for July to September 2011, not a comparison, ranking or month-by-month summary, and the not_when covers date-range totals."
+      }
+    ],
+    "test-adaptive-T2-r2": [
+      {
+        "run_id": "test-adaptive-T2-r2",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T2-r2",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T2-r2",
+        "lesson_id": "L-001",
+        "selected": 0,
+        "reason": "The task asks for a count of distinct customers, not revenue, sales or turnover, so the product-line revenue rule does not apply."
+      },
+      {
+        "run_id": "test-adaptive-T2-r2",
+        "lesson_id": "L-002",
+        "selected": 0,
+        "reason": "The task does not compute product-level revenue or sales totals, so the StockCode non-product filter is not needed."
+      },
+      {
+        "run_id": "test-adaptive-T2-r2",
+        "lesson_id": "L-003",
+        "selected": 1,
+        "reason": "The task filters customers by the country Ireland in the transactions data, and retail.db stores Ireland as 'EIRE', so a name-based filter would return zero rows."
+      },
+      {
+        "run_id": "test-adaptive-T2-r2",
+        "lesson_id": "L-005",
+        "selected": 1,
+        "reason": "The task restricts transactions to October and November 2011 on InvoiceDate, which is stored as text and needs a half-open string range such as >= '2011-10-01' and < '2011-12-01'."
+      },
+      {
+        "run_id": "test-adaptive-T2-r2",
+        "lesson_id": "L-006",
+        "selected": 0,
+        "reason": "The task asks for a distinct-customer count, not a ranking of which customer brought in the most revenue, and L-006 itself points distinct counts to L-004."
+      },
+      {
+        "run_id": "test-adaptive-T2-r2",
+        "lesson_id": "L-007",
+        "selected": 0,
+        "reason": "The task does not rank, compare or summarise revenue by month; it asks for one combined count over an arbitrary two-month range, which L-007 explicitly excludes."
+      }
+    ],
+    "test-adaptive-T3-r2": [
+      {
+        "run_id": "test-adaptive-T3-r2",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T3-r2",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T3-r2",
+        "lesson_id": "L-001",
+        "selected": 1,
+        "reason": "The task asks for customer revenue from the Online Retail transactions table, and it is not asking for gross sales or cash including fees, so the merchandise-only revenue definition applies."
+      },
+      {
+        "run_id": "test-adaptive-T3-r2",
+        "lesson_id": "L-002",
+        "selected": 1,
+        "reason": "Ranking customers by product revenue from retail.db requires filtering out non-product StockCodes such as POST, fees and manual adjustments, which this lesson covers."
+      },
+      {
+        "run_id": "test-adaptive-T3-r2",
+        "lesson_id": "L-003",
+        "selected": 0,
+        "reason": "The task does not filter or group by Country, so the Ireland 'EIRE' label issue does not come up."
+      },
+      {
+        "run_id": "test-adaptive-T3-r2",
+        "lesson_id": "L-005",
+        "selected": 1,
+        "reason": "The task restricts transactions to the July to December 2011 period on InvoiceDate, so the half-open string range rule (>= '2011-07-01' AND < '2012-01-01') applies and BETWEEN should be avoided."
+      },
+      {
+        "run_id": "test-adaptive-T3-r2",
+        "lesson_id": "L-006",
+        "selected": 1,
+        "reason": "The task asks which customers brought in the most revenue in a period, which is the top-customer ranking case that requires excluding NULL CustomerID before GROUP BY and reporting the dropped rows."
+      },
+      {
+        "run_id": "test-adaptive-T3-r2",
+        "lesson_id": "L-007",
+        "selected": 0,
+        "reason": "The task ranks customers over one fixed date range rather than comparing or summarising revenue by month or quarter, and the not_when clause covers totals over an arbitrary date range; note that December 2011 may be a partial month in the data, which is worth checking but does not make this lesson's rule apply."
+      }
+    ],
+    "test-adaptive-T4-r2": [
+      {
+        "run_id": "test-adaptive-T4-r2",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T4-r2",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T4-r2",
+        "lesson_id": "L-001",
+        "selected": 1,
+        "reason": "The task asks for revenue, and the default product-line rule (digit StockCodes, cancellations kept) applies; it is not a gross-sales, fee-inclusive, or non-product question."
+      },
+      {
+        "run_id": "test-adaptive-T4-r2",
+        "lesson_id": "L-002",
+        "selected": 1,
+        "reason": "Computing product-level revenue totals from the transactions table requires filtering out non-product StockCodes with StockCode GLOB '[0-9]*'."
+      },
+      {
+        "run_id": "test-adaptive-T4-r2",
+        "lesson_id": "L-003",
+        "selected": 0,
+        "reason": "The task does not filter or group by Country."
+      },
+      {
+        "run_id": "test-adaptive-T4-r2",
+        "lesson_id": "L-005",
+        "selected": 1,
+        "reason": "The task filters transactions by a calendar year (2011) on InvoiceDate, so it needs the half-open text range '2011-01-01' to '2012-01-01' rather than BETWEEN."
+      },
+      {
+        "run_id": "test-adaptive-T4-r2",
+        "lesson_id": "L-006",
+        "selected": 0,
+        "reason": "The task ranks no customers and asks for a total monthly average, not a top-customer breakdown."
+      },
+      {
+        "run_id": "test-adaptive-T4-r2",
+        "lesson_id": "L-007",
+        "selected": 1,
+        "reason": "Averaging monthly revenue summarises by month, and the dataset's final month (December 2011) may be partial, so the last date must be checked and any partial month excluded and reported; the task does not ask for partial months to be included."
+      }
+    ],
+    "test-adaptive-T5-r2": [
+      {
+        "run_id": "test-adaptive-T5-r2",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T5-r2",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T5-r2",
+        "lesson_id": "L-001",
+        "selected": 1,
+        "reason": "The task asks for revenue from the Online Retail transactions data in retail.db, which is the applies_when case, and it is not a gross-sales or fees-included request."
+      },
+      {
+        "run_id": "test-adaptive-T5-r2",
+        "lesson_id": "L-002",
+        "selected": 1,
+        "reason": "Computing product-level revenue from retail.db requires excluding non-product StockCodes such as POST and fees, so the GLOB '[0-9]*' filter applies."
+      },
+      {
+        "run_id": "test-adaptive-T5-r2",
+        "lesson_id": "L-003",
+        "selected": 1,
+        "reason": "The task filters transactions by country (United Kingdom), so the stored Country label should be checked before filtering, as the lesson advises."
+      },
+      {
+        "run_id": "test-adaptive-T5-r2",
+        "lesson_id": "L-005",
+        "selected": 1,
+        "reason": "The task filters transactions by a month (November 2011) on the TEXT InvoiceDate column, so a half-open string range is needed instead of BETWEEN."
+      },
+      {
+        "run_id": "test-adaptive-T5-r2",
+        "lesson_id": "L-006",
+        "selected": 0,
+        "reason": "The task asks for total country revenue, not which customer brought in the most revenue, so no customer ranking or CustomerID grouping is involved."
+      },
+      {
+        "run_id": "test-adaptive-T5-r2",
+        "lesson_id": "L-007",
+        "selected": 0,
+        "reason": "The task asks for a single-month total rather than ranking, comparing or summarising revenue by month or quarter, and November 2011 is a complete month in the data anyway."
+      }
+    ],
+    "test-adaptive-T6-r2": [
+      {
+        "run_id": "test-adaptive-T6-r2",
+        "lesson_id": "L-004",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T6-r2",
+        "lesson_id": "L-008",
+        "selected": 0,
+        "reason": "Not used: status is needs_review"
+      },
+      {
+        "run_id": "test-adaptive-T6-r2",
+        "lesson_id": "L-001",
+        "selected": 0,
+        "reason": "The task asks for a count of invoices by weekday, not revenue, sales or turnover, so the revenue definition does not apply."
+      },
+      {
+        "run_id": "test-adaptive-T6-r2",
+        "lesson_id": "L-002",
+        "selected": 0,
+        "reason": "The task counts invoices and does not compute product-level revenue or sales totals, so the StockCode filter is not needed."
+      },
+      {
+        "run_id": "test-adaptive-T6-r2",
+        "lesson_id": "L-003",
+        "selected": 0,
+        "reason": "The task does not filter or group by Country, so the Ireland 'EIRE' label issue does not come up."
+      },
+      {
+        "run_id": "test-adaptive-T6-r2",
+        "lesson_id": "L-005",
+        "selected": 0,
+        "reason": "The task has no period filter (it covers the whole dataset), and its applies_when requires filtering by a date or period, although it does need InvoiceDate parsed for the weekday."
+      },
+      {
+        "run_id": "test-adaptive-T6-r2",
+        "lesson_id": "L-006",
+        "selected": 0,
+        "reason": "The task is not a customer ranking by revenue or spend, so the NULL CustomerID handling does not apply."
+      },
+      {
+        "run_id": "test-adaptive-T6-r2",
+        "lesson_id": "L-007",
+        "selected": 0,
+        "reason": "The task groups by weekday rather than by month or quarter, and it asks for a whole-dataset total, so the complete-months rule does not apply."
+      }
+    ]
+  },
+  "leakage_hits": []
+}

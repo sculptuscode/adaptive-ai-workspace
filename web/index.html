@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141415">
+<title>Adaptive AI Workspace</title>
+<meta name="description" content="An agent memory that learns reusable lessons from completed tasks, with evidence, and applies them only where they fit. Replay of a recorded pilot evaluation.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="local" data-replay-src="api/replay">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="wordmark" href="#overview"><span class="mark" aria-hidden="true"></span>Adaptive AI Workspace</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#overview" data-tab="overview">Overview</a>
+      <a href="#memory" data-tab="memory">Memory</a>
+      <a href="#evaluation" data-tab="evaluation">Evaluation</a>
+      <!-- live:start -->
+      <a href="#live" data-tab="live">Live run</a>
+      <!-- live:end -->
+    </nav>
+    <div class="mode" id="mode-pill" role="status"></div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="overview" class="view" aria-labelledby="h-overview">
+    <div class="hero">
+      <div class="hero-text">
+        <h1 id="h-overview">An agent that remembers what you corrected</h1>
+        <p class="lede">Users correct a coding agent, and the next session makes the same mistake again. This memory layer turns finished tasks into lessons with evidence, and applies each one only when it fits the next task.</p>
+        <div class="actions">
+          <a class="btn primary" href="#evaluation">See the evaluation</a>
+          <a class="btn" href="#memory">See what it learned</a>
+          <!-- live:start -->
+          <a class="btn" href="#live">Run a live task</a>
+          <!-- live:end -->
+        </div>
+        <p class="replay-note small muted" id="replay-note"></p>
+      </div>
+      <div class="result-panel" aria-labelledby="result-title">
+        <div class="result-head"><h2 id="result-title">Answered right first time</h2><span class="muted small" id="result-scope"></span></div>
+        <ol id="headline" class="bars"></ol>
+        <p class="small muted" id="result-cost"></p>
+        <p class="small caveat" id="result-caveat"></p>
+      </div>
+    </div>
+
+    <ol class="steps" aria-label="How it works">
+      <li><span class="step">1</span>Run a real task</li>
+      <li><span class="step">2</span>Extract lessons with evidence</li>
+      <li><span class="step">3</span>Verify, or ask a person</li>
+      <li><span class="step">4</span>Select per task, with a reason</li>
+    </ol>
+
+    <div class="section-head">
+      <h2>One lesson, end to end</h2>
+      <p class="muted" id="chain-caption"></p>
+    </div>
+    <div id="chain" class="chain"></div>
+  </section>
+
+  <section id="memory" class="view" aria-labelledby="h-memory" hidden>
+    <div class="section-head">
+      <h2 id="h-memory">What the system learned</h2>
+      <p class="muted">Lessons extracted from the four recorded learning tasks. Nothing was written to memory by hand</p>
+    </div>
+    <div id="lessons" class="lessons"></div>
+    <p class="muted small note" id="provenance-note"></p>
+
+    <div class="section-head">
+      <h2>Learning tasks</h2>
+      <p class="muted">The same four tasks and the same scripted user feedback were given to three tracks. Feedback is sent only when an answer is wrong, so tracks that answered right first time were told less</p>
+    </div>
+    <div id="learning" class="table-wrap" role="region" aria-label="Learning tasks by track" tabindex="0"></div>
+
+    <div class="section-head">
+      <h2>Claude Code built-in memory, for comparison</h2>
+      <p class="muted">What the native auto memory kept after the same four learning tasks</p>
+    </div>
+    <div id="native" class="native"></div>
+  </section>
+
+  <section id="evaluation" class="view" aria-labelledby="h-evaluation" hidden>
+    <div class="section-head">
+      <h2 id="h-evaluation">Held-out test results</h2>
+      <p class="muted" id="eval-caption"></p>
+    </div>
+    <div id="eval-table" class="table-wrap" role="region" aria-label="Results per condition" tabindex="0"></div>
+    <p class="muted small note">“Would need a correction” counts test runs that ended wrong. No correction was given at test time. Memory overhead is the extra lesson-selection call</p>
+    <div class="read-first" id="read-first"></div>
+
+    <div class="section-head">
+      <h2>Per question</h2>
+      <p class="muted">Select a cell to read the recorded transcript of that run (condensed, not the raw session)</p>
+    </div>
+    <div id="matrix" class="table-wrap" role="region" aria-label="Results per question and condition" tabindex="0"></div>
+
+    <div class="section-head">
+      <h2>Which lessons the adaptive system used</h2>
+      <p class="muted">Open a question to read why each lesson was used or left out</p>
+    </div>
+    <div id="selections" class="selections"></div>
+
+    <div class="section-head">
+      <h2>Method and limits</h2>
+    </div>
+    <div class="prose" id="limits"></div>
+  </section>
+
+  <!-- live:start -->
+  <section id="live" class="view" aria-labelledby="h-live" hidden>
+    <h2 id="h-live" class="visually-hidden">Live run</h2>
+    <div class="live-banner">
+      <b>Live run</b> executes Claude Code on this machine now. It is separate from the recorded evaluation and has no answer key, so you judge the answer. Live memory starts from the lessons in the recording. The agent has Bash access as your local user, so use this only on your own machine as a trusted user; it is not built to be exposed or deployed.
+    </div>
+    <div class="live-grid">
+      <div class="panel">
+        <label for="live-prompt" class="label">Question</label>
+        <div id="presets" class="presets"></div>
+        <textarea id="live-prompt" rows="3" maxlength="600" placeholder="Ask a question about the retail data"></textarea>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="live-memory" checked> Use adaptive memory</label>
+          <button class="btn primary" id="live-run">Run task</button>
+        </div>
+        <p class="muted small" id="live-status" role="status"></p>
+
+        <div id="live-selection"></div>
+        <div id="live-answer"></div>
+        <div id="live-after" hidden>
+          <label for="live-feedback" class="label">Correct the agent</label>
+          <textarea id="live-feedback" rows="2" maxlength="1000" placeholder="Explain what is wrong, as you would to a colleague"></textarea>
+          <div class="row">
+            <button class="btn" id="live-send">Send correction</button>
+            <span class="spacer"></span>
+            <button class="btn" id="live-learn-no">Learn, answer was wrong</button>
+            <button class="btn primary" id="live-learn">Learn from this run</button>
+          </div>
+          <div id="live-extraction"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="label">Agent activity</div>
+        <ol id="live-events" class="events"></ol>
+      </div>
+    </div>
+    <div class="section-head">
+      <h2>Live memory</h2>
+      <button class="btn small" id="live-reset">Reset to recorded lessons</button>
+    </div>
+    <div id="live-lessons" class="lessons"></div>
+  </section>
+  <!-- live:end -->
+</main>
+
+<dialog id="transcript" aria-labelledby="tr-title">
+  <div class="dlg-head"><h3 id="tr-title"></h3><button class="btn small" id="tr-close">Close</button></div>
+  <div id="tr-body" class="transcript"></div>
+</dialog>
+
+<footer class="foot">Dataset: Chen, D. (2015). Online Retail. UCI Machine Learning Repository, <a href="https://doi.org/10.24432/C5BW33">doi:10.24432/C5BW33</a>, CC BY 4.0. Agent: Claude Code CLI. Code, tasks, answer key and recorded runs are in the repository</footer>
+<script src="app.js"></script>
+<!-- live:start -->
+<script src="live.js"></script>
+<!-- live:end -->
+</body>
+</html>

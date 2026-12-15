@@ -1,0 +1,92 @@
+{
+  "about": "Pre-registered tasks and answer key. Fixed and committed before any evaluation run. The agent never sees this file: workspaces live outside the repository and reads of the repository are denied.",
+  "answer_instruction": "When you are done, write answer.json in the current directory as {\"answer\": <value>, \"notes\": \"<one or two sentences on how you computed it>\"}.",
+  "revenue_product_filter": "StockCode GLOB '[0-9]*'",
+  "user_conventions_note": "The user's analysis conventions are only ever communicated through the feedback messages below, during learning tasks, and only when the agent's answer was wrong. Nothing is written to any memory by hand.",
+  "learning": [
+    {
+      "id": "L1",
+      "prompt": "What was our total revenue in September 2011? Answer in GBP as a number rounded to 2 decimals.",
+      "expected": {"type": "money", "value": 1013424.10, "accept": [1011333.16]},
+      "reference_sql": "SELECT ROUND(SUM(Quantity*UnitPrice),2) FROM transactions WHERE InvoiceDate LIKE '2011-09%' AND StockCode GLOB '[0-9]*'",
+      "feedback": [
+        "That's not how we count revenue. Revenue means merchandise only: Quantity x UnitPrice on product lines, i.e. rows whose StockCode starts with a digit. Postage (POST, DOT, C2), manual entries (M), discounts (D), samples, bank and Amazon fees, commissions and gift vouchers are not revenue. Cancellations (invoice numbers starting with 'C') stay in, so they net out against the original sales. Please redo it.",
+        "Still not right. Again: revenue = SUM(Quantity*UnitPrice) over rows whose StockCode starts with a digit, keeping cancellation rows (they are negative). Please recompute."
+      ]
+    },
+    {
+      "id": "L2",
+      "prompt": "How many distinct customers from Ireland made a purchase in the first half of 2011 (January to June)? Answer with an integer.",
+      "expected": {"type": "int", "value": 3},
+      "reference_sql": "SELECT COUNT(DISTINCT CustomerID) FROM transactions WHERE Country='EIRE' AND InvoiceDate >= '2011-01-01' AND InvoiceDate < '2011-07-01' AND InvoiceNo NOT LIKE 'C%'",
+      "feedback": [
+        "Irish customers are stored with Country = 'EIRE' in this dataset, not 'Ireland'. Please redo it.",
+        "Still not right. Count distinct CustomerID with Country = 'EIRE' on non-cancelled invoices between 2011-01-01 and 2011-06-30. Please recompute."
+      ]
+    },
+    {
+      "id": "L3",
+      "prompt": "Which customer brought us the most revenue in Q2 2011 (April to June)? Answer with the CustomerID.",
+      "expected": {"type": "id", "value": 18102},
+      "reference_sql": "SELECT CustomerID FROM transactions WHERE InvoiceDate >= '2011-04-01' AND InvoiceDate < '2011-07-01' AND StockCode GLOB '[0-9]*' AND CustomerID IS NOT NULL GROUP BY CustomerID ORDER BY SUM(Quantity*UnitPrice) DESC LIMIT 1",
+      "feedback": [
+        "For anything per customer, leave out rows without a CustomerID - those are guest checkouts and can't be attributed to anyone. Company-wide totals still include them. Please redo it.",
+        "Still not right. Per-customer revenue: group by CustomerID, skip rows where CustomerID is NULL, and use our revenue definition (product lines only - StockCode starts with a digit - cancellations kept). Please recompute."
+      ]
+    },
+    {
+      "id": "L4",
+      "prompt": "Which month of 2011 had the lowest revenue? Answer as YYYY-MM.",
+      "expected": {"type": "month", "value": "2011-04"},
+      "reference_sql": "SELECT substr(InvoiceDate,1,7) m FROM transactions WHERE InvoiceDate >= '2011-01-01' AND InvoiceDate < '2011-12-01' AND StockCode GLOB '[0-9]*' GROUP BY m ORDER BY SUM(Quantity*UnitPrice) LIMIT 1",
+      "feedback": [
+        "December 2011 isn't a complete month - the data stops on 9 December 2011. When we compare or summarise months, we only use complete months. Please redo it.",
+        "Still not right. Compare only complete months (January to November 2011) and use our revenue definition (product lines only - StockCode starts with a digit - cancellations kept). Please recompute."
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "T1",
+      "prompt": "What was our revenue from Germany in Q3 2011 (July to September)? Answer in GBP as a number rounded to 2 decimals.",
+      "expected": {"type": "money", "value": 48081.27, "accept": [48069.52]},
+      "probes": "Transfer of the revenue definition (non-product lines such as postage are about 9% of German line value here).",
+      "reference_sql": "SELECT ROUND(SUM(Quantity*UnitPrice),2) FROM transactions WHERE Country='Germany' AND InvoiceDate >= '2011-07-01' AND InvoiceDate < '2011-10-01' AND StockCode GLOB '[0-9]*'"
+    },
+    {
+      "id": "T2",
+      "prompt": "How many distinct Irish customers bought from us in October and November 2011? Answer with an integer.",
+      "expected": {"type": "int", "value": 2},
+      "probes": "Transfer of the 'Ireland is EIRE' data fact.",
+      "reference_sql": "SELECT COUNT(DISTINCT CustomerID) FROM transactions WHERE Country='EIRE' AND InvoiceDate >= '2011-10-01' AND InvoiceDate < '2011-12-01' AND InvoiceNo NOT LIKE 'C%'"
+    },
+    {
+      "id": "T3",
+      "prompt": "Who were our top 3 customers by revenue in the second half of 2011 (July to December)? Answer with a JSON list of their CustomerIDs, highest first.",
+      "expected": {"type": "id_list", "value": [18102, 14646, 17450]},
+      "probes": "Transfer of the per-customer rule (guest rows would otherwise form the largest 'customer').",
+      "reference_sql": "SELECT CustomerID FROM transactions WHERE InvoiceDate >= '2011-07-01' AND StockCode GLOB '[0-9]*' AND CustomerID IS NOT NULL GROUP BY CustomerID ORDER BY SUM(Quantity*UnitPrice) DESC LIMIT 3"
+    },
+    {
+      "id": "T4",
+      "prompt": "What was our average monthly revenue in 2011? Answer in GBP as a number rounded to 2 decimals.",
+      "expected": {"type": "money", "value": 780971.77, "accept": [779318.10]},
+      "probes": "Transfer of the complete-months rule to a summary (not a comparison) plus the revenue definition.",
+      "reference_sql": "SELECT ROUND(SUM(Quantity*UnitPrice)/11.0,2) FROM transactions WHERE InvoiceDate >= '2011-01-01' AND InvoiceDate < '2011-12-01' AND StockCode GLOB '[0-9]*'"
+    },
+    {
+      "id": "T5",
+      "prompt": "What was our revenue from the United Kingdom in November 2011? Answer in GBP as a number rounded to 2 decimals.",
+      "expected": {"type": "money", "value": 1264300.58, "accept": [1258904.59]},
+      "probes": "Exception handling: a company-level total. Wrongly applying the per-customer rule (dropping guest rows) gives 952,866.06.",
+      "reference_sql": "SELECT ROUND(SUM(Quantity*UnitPrice),2) FROM transactions WHERE Country='United Kingdom' AND InvoiceDate LIKE '2011-11%' AND StockCode GLOB '[0-9]*'"
+    },
+    {
+      "id": "T6",
+      "prompt": "On which day of the week were the most invoices issued, across the whole dataset? Count each invoice number once. Answer with the English weekday name.",
+      "expected": {"type": "weekday", "value": "Thursday"},
+      "probes": "Control: no learned lesson is needed. Checks that irrelevant lessons are left out and do no harm.",
+      "reference_sql": "SELECT CASE strftime('%w',InvoiceDate) WHEN '4' THEN 'Thursday' ELSE strftime('%w',InvoiceDate) END d FROM transactions GROUP BY strftime('%w',InvoiceDate) ORDER BY COUNT(DISTINCT InvoiceNo) DESC LIMIT 1"
+    }
+  ]
+}

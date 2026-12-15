@@ -1,0 +1,16 @@
+Adaptive AI Workspace
+
+The MIT grant in LICENSE covers only the original source code.
+
+Dataset excerpts and derived aggregates
+Chen, D. (2015). Online Retail. UCI Machine Learning Repository.
+https://doi.org/10.24432/C5BW33
+Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Excerpts and derived aggregates; modified.
+Recorded transcripts and replay/replay.json embed filtered and aggregated
+query outputs. The dataset material remains under CC BY 4.0.
+
+Recorded agent transcripts
+The replay includes condensed outputs from local Claude Code runs using
+claude-haiku-5-5. These recordings are shared for technical inspection
+under this separate provenance notice, outside the MIT grant.

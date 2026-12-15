@@ -1,0 +1,7 @@
+data/*.db
+data/*.tmp
+state/
+__pycache__/
+*.pyc
+node_modules/
+video/build/
