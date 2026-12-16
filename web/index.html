@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141415">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121619">
 <title>Adaptive AI Workspace</title>
 <meta name="description" content="An agent memory that learns reusable lessons from completed tasks, with evidence, and applies them only where they fit. Replay of a recorded pilot evaluation.">
 <link rel="stylesheet" href="style.css">
@@ -43,10 +43,10 @@
         <p class="replay-note small muted" id="replay-note"></p>
       </div>
       <div class="result-panel" aria-labelledby="result-title">
-        <div class="result-head"><h2 id="result-title">Equal-information comparison (T1, T5)</h2><span class="muted small" id="result-scope"></span></div>
+        <div class="result-head"><h2 id="result-title">The correction every track received</h2><span class="muted small" id="result-scope"></span></div>
         <ol id="headline" class="bars"></ol>
         <div class="pilot-all" aria-labelledby="pilot-all-title">
-          <div class="pilot-all-head"><h3 id="pilot-all-title">All 6 held-out questions · 12 runs</h3><span class="muted small">unequal exposure on T4</span></div>
+          <div class="pilot-all-head"><h3 id="pilot-all-title">All 6 held-out questions · 12 runs</h3><span class="muted small">one question had unequal feedback</span></div>
           <ul id="headline-all" class="pilot-all-list"></ul>
         </div>
         <p class="small muted" id="result-cost"></p>
@@ -54,18 +54,11 @@
       </div>
     </div>
 
-    <ol class="steps" aria-label="How it works">
-      <li><span class="step">1</span>Run a real task</li>
-      <li><span class="step">2</span>Extract lessons with evidence</li>
-      <li><span class="step">3</span>Verify, or ask a person</li>
-      <li><span class="step">4</span>Select per task, with a reason</li>
-    </ol>
-
-    <div class="section-head">
-      <h2>One lesson, end to end</h2>
+    <div class="section-head story-head">
+      <h2 id="story">One correction, end to end</h2>
       <p class="muted" id="chain-caption"></p>
     </div>
-    <div id="chain" class="chain"></div>
+    <ol id="chain" class="chain" aria-labelledby="story"></ol>
   </section>
 
   <section id="memory" class="view" aria-labelledby="h-memory" hidden>
@@ -98,10 +91,11 @@
     <p class="muted small note">“Would need a correction” counts test runs that ended wrong. No correction was given at test time. Memory overhead is the extra lesson-selection call</p>
     <div class="read-first" id="read-first"></div>
 
-    <div class="section-head">
+    <div class="section-head" id="per-question">
       <h2>Per question</h2>
-      <p class="muted">Select a cell to read the recorded transcript of that run (condensed, not the raw session)</p>
+      <p class="muted">Each question ran twice per condition (Run 1, Run 2). Select a run to read its recorded transcript (condensed, not the raw session)</p>
     </div>
+    <p class="scroll-hint small muted" aria-hidden="true">Swipe sideways to compare conditions. The question column stays in place.</p>
     <div id="matrix" class="table-wrap" role="region" aria-label="Results per question and condition" tabindex="0"></div>
 
     <div class="section-head">
@@ -110,7 +104,7 @@
     </div>
     <div id="selections" class="selections"></div>
 
-    <div class="section-head">
+    <div class="section-head" id="method-limits">
       <h2>Method and limits</h2>
     </div>
     <div class="prose" id="limits"></div>
@@ -162,7 +156,13 @@
 </main>
 
 <dialog id="transcript" aria-labelledby="tr-title">
-  <div class="dlg-head"><h3 id="tr-title"></h3><button class="btn small" id="tr-close">Close</button></div>
+  <div class="dlg-head">
+    <div class="dlg-title-group">
+      <span id="tr-badge" class="tr-badge" hidden></span>
+      <h3 id="tr-title"></h3>
+    </div>
+    <button class="btn small dlg-close" id="tr-close" type="button">Close</button>
+  </div>
   <div id="tr-body" class="transcript"></div>
 </dialog>
 
