@@ -248,13 +248,13 @@ function renderHeadline() {
     return { c, correct: runs.filter((x) => x.correct).length, runs: runs.length };
   }).sort((a, b) => b.correct - a.correct || lflRank[a.c] - lflRank[b.c]);
 
-  $("#headline").innerHTML = lflRows.map((d) => `<li class="${d.c === "adaptive" ? "lead" : d.c === "full" ? "matched" : ""}">
+  $("#headline").innerHTML = lflRows.map((d) => `<li class="${["adaptive", "full", "notes"].includes(d.c) ? "matched" : ""}">
       <span class="bar-label">${esc(lflLabel[d.c] || COND[d.c])}</span><span class="bar-fig">${d.correct}/${d.runs}</span>
       <span class="bar" aria-hidden="true"><span style="width:${d.runs ? (100 * d.correct / d.runs).toFixed(1) : 0}%"></span></span></li>`).join("");
 
   const lflCount = lflTasks.length;
   const reps = R.meta?.reps || 2;
-  $("#result-scope").textContent = `Every track was given the same revenue correction while learning · tested on ${lflCount} new questions × ${reps} runs · no hints`;
+  $("#result-scope").textContent = `The revenue rule was shared across the learning tracks and listed in curated notes · ${lflCount} new questions × ${reps} runs · no hints`;
 
   const allRows = ORDER.filter((c) => t[c]).map((c) => ({ c, ...t[c] }))
     .sort((a, b) => b.correct - a.correct || lflRank[a.c] - lflRank[b.c]);
@@ -274,7 +274,7 @@ function renderHeadline() {
   }
   $("#result-caveat").innerHTML = `*Not a ranking: only the adaptive track got one learning task wrong and was told the complete-months rule that one test question needs, and curated notes hold all four rules. <a href="#per-question">See every question and run</a> · <a href="#method-limits">Method and limits</a>`;
   $("#replay-note").textContent = STATIC
-    ? "Recorded replay from a small pre-registered pilot (4 learning tasks, 6 held-out questions × 2 runs)."
+    ? "Interactive replay of recorded pilot runs (4 learning tasks, 6 held-out questions × 2 runs)."
     : "Overview, Memory and Evaluation replay recorded runs. Only the Live run tab runs a model, on this machine.";
 }
 
@@ -309,7 +309,7 @@ function renderEval() {
   $("#read-first").innerHTML = `<h3>How to read these numbers</h3>
     <ul>
       <li><b>Unequal information.</b> Feedback was sent only after a wrong answer. In learning task L4 the adaptive track answered wrong and was told to use complete months only; the plain and auto-memory tracks answered right and were never told. Full context is built from the plain track, so its history never contains that rule. The T4 gap (adaptive 2/2, full context and auto memory 0/2) reflects this, not a better retrieval or memory design.</li>
-      <li><b>The like-for-like signal is the revenue rule.</b> All three tracks received the same revenue correction in L1. On T1 and T5, which need it: adaptive 4/4, full context 4/4, auto memory 0/4, memory off 0/4.</li>
+      <li><b>The like-for-like signal is the revenue rule.</b> All three tracks received the same revenue correction in L1. On T1 and T5, which need it, adaptive memory, full context and curated notes each scored 4/4. Auto memory and memory off each scored 0/4.</li>
       <li><b>Curated notes are not an independent human.</b> The author copied the scripted feedback messages, all four of them, including two that no learning track was ever sent. They are an upper-bound control.</li>
     </ul>`;
   $("#eval-table").innerHTML = `<table class="summary-table"><thead><tr><th scope="col">Condition</th><th scope="col" class="num">Correct</th><th scope="col" class="num">Would need a correction</th><th scope="col" class="num">Input tokens / task</th><th scope="col" class="num">Output tokens / task</th><th scope="col" class="num">Time / task</th><th scope="col" class="num">Memory overhead / task</th></tr></thead><tbody>${ORDER.filter((c) => t[c]).map((c) => {

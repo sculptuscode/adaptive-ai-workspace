@@ -17,7 +17,7 @@ lesson, with a written reason, whether it fits; only those lessons are injected.
   with products, cancellations, guest checkouts without a customer ID, Ireland stored as `EIRE`,
   and a final month that stops on 9 December 2011.
 - **Memory:** one SQLite file. No vector database.
-- **Evaluation:** a small pre-registered pilot (`pilot1`): 4 learning tasks, 6 held-out questions, 5
+- **Evaluation:** a small recorded pilot (`pilot1`): 4 learning tasks, 6 held-out questions, 5
   conditions, 2 runs each. Results and their limits are in [`report/REPORT.md`](report/REPORT.md).
   Read its section on unequal information before comparing conditions.
 
@@ -102,7 +102,7 @@ new task ─▶ selector reads only active lessons, decides per lesson with a re
 | `aw/replay.py` | Read-only replay payload of a recorded evaluation |
 | `aw/server.py` | Local web app: replay plus controlled live runs (trusted local use only) |
 | `web/` | The UI. `app.js` is replay only; `live.js` is the local Live tab and is not in the static build |
-| `eval/tasks.json` | Pre-registered learning tasks, scripted user feedback, test tasks, reference SQL, expected answers |
+| `eval/tasks.json` | Learning tasks, scripted user feedback, test tasks, reference SQL, expected answers |
 | `results/pilot1/` | The recorded evaluation: SQLite store, summary, metadata |
 | `scripts/` | Evaluation runner, summary, answer-key check, static replay build, replay video recorder |
 | `report/REPORT.md` | Short technical report with the results and limits |
