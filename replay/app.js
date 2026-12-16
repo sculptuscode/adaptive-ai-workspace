@@ -10,7 +10,7 @@ const STATIC = document.body.dataset.mode === "static";
 let R = null; // replay payload
 
 /* ---------- tabs ---------- */
-// A hash names a tab (#evaluation) or a section inside one (#per-question opens Evaluation at that section).
+// A hash names a tab (#evaluation) or a section inside one (#story, #per-question, #method-limits).
 const isTab = (id) => Boolean(document.querySelector(`.tabs a[data-tab="${CSS.escape(id)}"]`));
 function currentTarget() {
   let id = "";
@@ -22,6 +22,7 @@ function currentTarget() {
 }
 const currentTab = () => currentTarget().tab;
 function focusHeading(scope, scroll) {
+  if (!scope) return;
   const h = scope.matches("h1, h2") ? scope : scope.querySelector("h1, h2");
   if (!h) return;
   h.setAttribute("tabindex", "-1");
@@ -30,7 +31,7 @@ function focusHeading(scope, scroll) {
 function show(fromNavigation) {
   const { tab, target } = currentTarget();
   // A transcript belongs to the screen it was opened from; leaving that screen closes it.
-  if ($("#transcript").open) closeTranscript();
+  if ($("#transcript")?.open) closeTranscript();
   document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== tab));
   document.querySelectorAll(".tabs a").forEach((a) => {
     const on = a.dataset.tab === tab;
@@ -39,9 +40,12 @@ function show(fromNavigation) {
   });
   const live = tab === "live";
   const when = R?.meta?.date ? ` · ${esc(R.meta.date)}` : "";
-  $("#mode-pill").innerHTML = live
-    ? `<span class="dot live"></span>Live<span class="mode-detail"> · Claude Code on this machine</span>`
-    : `<span class="dot"></span>Replay<span class="mode-detail"> · recorded pilot${when}</span>`;
+  const pill = $("#mode-pill");
+  if (pill) {
+    pill.innerHTML = live
+      ? `<span class="dot live"></span>Live<span class="mode-detail"> · Claude Code on this machine</span>`
+      : `<span class="dot"></span>Replay<span class="mode-detail"> · recorded pilot${when}</span>`;
+  }
   if (target) {
     target.scrollIntoView({ block: "start", behavior: "instant" });
     focusHeading(target, false);
@@ -61,8 +65,8 @@ $(".skip")?.addEventListener("click", (e) => {
 
 /* ---------- helpers ---------- */
 const totalIn = (t) => (t?.input || 0) + (t?.cache_creation || 0) + (t?.cache_read || 0);
-const runById = (id) => R.runs.find((r) => r.id === id);
-const lessonById = (id) => R.lessons.find((l) => l.id === id);
+const runById = (id) => (R?.runs || []).find((r) => r.id === id);
+const lessonById = (id) => (R?.lessons || []).find((l) => l.id === id);
 const statusLabel = { active: "Active", needs_review: "Needs review", rejected: "Rejected", superseded: "Superseded" };
 const originLabel = { user_feedback: "user feedback", user_feedback_unverified: "claimed user feedback, not verified", agent_verified: "agent, verified", agent_unverified: "agent, unverified" };
 const ansText = (a) => (a == null ? "no answer" : typeof a === "object" ? JSON.stringify(a) : String(a));
@@ -81,17 +85,9 @@ function fmtAnswer(a) {
 const runLink = (id, label) => `<button type="button" class="linkish" data-run="${esc(id)}">${esc(label)}</button>`;
 const runNumber = (run) => (String(run?.id || run || "").match(/-r(\d+)$/) || [])[1];
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-// What happened in a run: learning runs that needed a correction report both answers, never just the last one.
-function outcome(r) {
-  if (r.kind === "learning" && !r.first_try_correct && r.corrections > 0) {
-    return r.correct ? `wrong first, right after ${plural(r.corrections, "correction")}` : `still wrong after ${plural(r.corrections, "correction")}`;
-  }
-  return r.correct ? "right" : "wrong";
-}
-
 function firstAnswer(run) {
   // The first tool call that writes answer.json, whether via Write, a heredoc or a Python one-liner
-  const w = (run.transcript || []).find((it) => it.kind === "tool" && /answer\.json/.test(it.text) && /["']answer["']\s*:/.test(it.text));
+  const w = (run?.transcript || []).find((it) => it.kind === "tool" && /answer\.json/.test(it.text) && /["']answer["']\s*:/.test(it.text));
   const m = w && w.text.match(/["']answer["']\s*:\s*([^,}\n]+)/);
   return m ? m[1].trim().replace(/^["']|["']$/g, "") : null;
 }
@@ -119,12 +115,12 @@ function openTranscript(runId, opener) {
   const firstUser = (r.transcript || []).findIndex((it) => it.role === "user");
   const n = runNumber(r);
   const corrected = r.kind === "learning" && !r.first_try_correct && r.corrections > 0;
-  $("#tr-title").textContent = [r.task_id, COND[r.condition] || r.condition, n && `Run ${n}`, outcome(r)].filter(Boolean).join(" · ");
+  $("#tr-title").textContent = [r.task_id, COND[r.condition] || r.condition, n && `Run ${n}`].filter(Boolean).join(" · ");
   const badge = $("#tr-badge");
   if (badge) {
     const stateCls = corrected ? (r.correct ? "corrected" : "fail") : (r.correct ? "pass" : "fail");
     const stateText = corrected ? (r.correct ? "Corrected → right" : "Still wrong") : (r.correct ? "Right" : "Wrong");
-    badge.className = `tr-badge ${stateCls}`;
+    badge.className = `tr-status ${stateCls}`;
     badge.textContent = stateText;
     badge.hidden = false;
   }
@@ -162,13 +158,13 @@ function openTranscript(runId, opener) {
   $("#tr-close").focus();
 }
 function closeTranscript() {
-  $("#transcript").close();
+  $("#transcript")?.close();
 }
-$("#tr-close").addEventListener("click", closeTranscript);
-$("#transcript").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeTranscript(); }); // backdrop
-$("#transcript").addEventListener("close", () => { if (lastOpener?.isConnected) lastOpener.focus({ preventScroll: true }); });
+$("#tr-close")?.addEventListener("click", closeTranscript);
+$("#transcript")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeTranscript(); }); // backdrop
+$("#transcript")?.addEventListener("close", () => { if (lastOpener?.isConnected) lastOpener.focus({ preventScroll: true }); });
 
-// First sentence of the rule, so a card reads at a glance; the full text stays in the details
+// First sentence of the rule, so a lesson scans at a glance; full text stays in details when longer.
 function shortRule(rule) {
   const m = String(rule || "").match(/^.+?[.;](\s|$)/);
   return (m ? m[0] : String(rule || "")).trim();
@@ -176,8 +172,8 @@ function shortRule(rule) {
 
 function lessonCard(l, opts = {}) {
   const src = (l.sources || [])[0] || {};
-  const run = R.runs && runById(src.run_id);
-  const srcLink = run ? runLink(run.id, `source: ${run.task_id} transcript`) : `<span>source: ${esc(src.run_id || "")}</span>`;
+  const run = R?.runs && runById(src.run_id);
+  const srcLink = run ? runLink(run.id, `Source: ${run.task_id} transcript →`) : `<span>Source: ${esc(src.run_id || "—")}</span>`;
   const originShort = src.origin === "user_feedback"
     ? "User feedback"
     : src.origin === "agent_verified"
@@ -185,50 +181,134 @@ function lessonCard(l, opts = {}) {
       : src.origin === "agent_unverified"
         ? "Agent · unverified"
         : (originLabel[src.origin] || (src.origin || "").replace(/_/g, " "));
-  const originCls = src.origin === "user_feedback" ? "is-user" : "";
-  const usageText = `${l.selected_count} used · ${l.excluded_count} skipped`;
+  const originCls = src.origin === "user_feedback" ? "is-user" : src.origin === "agent_verified" ? "is-verified" : "";
+  const usageText = `${l.selected_count} used · ${l.excluded_count} left out`;
+  const shortText = shortRule(l.rule);
+  const fullText = String(l.rule || "").trim();
+  const fullRuleRow = fullText && fullText !== shortText ? `<dt>Full rule</dt><dd>${esc(fullText)}</dd>` : "";
   const review = opts.review && l.status === "needs_review"
-    ? `<div class="review"><button class="btn small" data-approve="${esc(l.id)}">Approve</button><button class="btn small" data-reject="${esc(l.id)}">Reject</button></div>` : "";
+    ? `<div class="review"><button class="btn small" type="button" data-approve="${esc(l.id)}">Approve</button><button class="btn small" type="button" data-reject="${esc(l.id)}">Reject</button></div>` : "";
   return `<article class="lesson lesson--${esc(l.status)} ${originCls}">
     <div class="lesson-head">
-      <div class="lesson-id-group"><span class="tag">${esc(l.id)}</span><span class="status status--${esc(l.status)}"><span class="dot ${esc(l.status)}"></span>${statusLabel[l.status] || esc(l.status)}</span></div>
-      <div class="lesson-badges"><span class="origin-pill ${originCls}">${esc(originShort)}</span><span class="usage-pill">${esc(usageText)}</span></div>
+      <div class="lesson-id-group"><span class="id-code">${esc(l.id)}</span><span class="status status--${esc(l.status)}"><span class="dot ${esc(l.status)}"></span>${esc(statusLabel[l.status] || l.status)}</span></div>
+      <div class="lesson-meta-inline"><span class="origin-note ${originCls}">${esc(originShort)}</span><span class="sep" aria-hidden="true">·</span><span class="usage-note">${esc(usageText)}</span></div>
     </div>
     <h3>${esc(l.title)}</h3>
-    <p class="rule-short">${esc(shortRule(l.rule))}</p>
+    <p class="rule-short">${esc(shortText)}</p>
     <details class="more"><summary>Evidence, conditions and status</summary>
-      <dl><dt>Full rule</dt><dd>${esc(l.rule)}</dd><dt>Applies when</dt><dd>${esc(l.applies_when)}</dd><dt>Not when</dt><dd>${esc(l.not_when)}</dd>
-      <dt>Evidence</dt><dd><div class="quote">${esc(src.evidence)}</div></dd><dt>Why this status</dt><dd>${esc(l.status_reason)}</dd></dl>
-      <div class="meta">${srcLink}<span>origin: ${esc(originLabel[src.origin] || (src.origin || "").replace(/_/g, " "))}</span>${l.sources?.length > 1 ? `<span>${l.sources.length} sources</span>` : ""}<span>selected ${l.selected_count} · left out ${l.excluded_count}</span></div>
+      <dl>${fullRuleRow}<dt>Applies when</dt><dd>${esc(l.applies_when)}</dd><dt>Not when</dt><dd>${esc(l.not_when)}</dd>
+      <dt>Evidence</dt><dd><div class="quote">${esc(src.evidence)}</div></dd><dt>Status note</dt><dd>${esc(l.status_reason)}</dd></dl>
+      <div class="meta">${srcLink}${l.sources?.length > 1 ? `<span>${esc(plural(l.sources.length, "source"))}</span>` : ""}</div>
     </details>
     ${review}</article>`;
 }
 
 /* ---------- overview ---------- */
 function renderChain() {
-  const l = lessonById("L-001") || R.lessons.find((x) => x.status === "active");
+  const l = lessonById("L-001") || (R.lessons || []).find((x) => x.status === "active");
   if (!l) return;
-  const src = l.sources[0];
+  const src = (l.sources || [])[0] || {};
   const lr = runById(src.run_id);
-  const tests = R.runs.filter((r) => r.kind === "test" && r.condition === "adaptive");
-  const used = tests.find((r) => r.selections.some((s) => s.lesson_id === l.id && s.selected));
-  const left = tests.find((r) => r.selections.some((s) => s.lesson_id === l.id && !s.selected));
+  const tests = (R.runs || []).filter((r) => r.kind === "test" && r.condition === "adaptive");
+  const used = tests.find((r) => r.task_id === "T1" && r.selections.some((s) => s.lesson_id === l.id && s.selected))
+    || tests.find((r) => r.selections.some((s) => s.lesson_id === l.id && s.selected));
+  const left = tests.find((r) => r.task_id === "T2" && r.selections.some((s) => s.lesson_id === l.id && !s.selected))
+    || tests.find((r) => r.selections.some((s) => s.lesson_id === l.id && !s.selected));
   const leftReason = left?.selections.find((s) => s.lesson_id === l.id)?.reason;
   const fa = lr ? firstAnswer(lr) : null;
-  // The same new question without memory, from the recording, shows what the lesson changed.
-  const baseline = used && R.runs.find((r) => r.kind === "test" && r.condition === "off" && r.task_id === used.task_id && runNumber(r) === runNumber(used));
-  $("#chain-caption").textContent = `A real mistake from the recorded pilot, the user's correction, the lesson stored from it, and a later question that needed it`;
+  const baseline = used && (R.runs || []).find((r) => r.kind === "test" && r.condition === "off" && r.task_id === used.task_id && runNumber(r) === runNumber(used));
+  const usedLabel = used?.task_id === "T1" ? "T1 · German Q3 revenue" : used?.task_id;
+  const leftLabel = left?.task_id === "T2" ? "T2 · Irish customer count" : left?.task_id;
+
   $("#chain").innerHTML = `
-    <li class="link"><span class="k"><span class="n">1</span>Mistake · learning task ${esc(lr?.task_id)}</span><span class="t">${esc(R.tasks[lr?.task_id]?.prompt)}</span>
-      <div class="link-foot"><span class="verdict fail" title="${esc(ansText(fa))}">First answer ${esc(fmtAnswer(fa))} · wrong</span>${lr ? runLink(lr.id, "Read this run: wrong, then corrected →") : ""}</div></li>
-    <li class="link"><span class="k"><span class="n">2</span>User correction (scripted)</span><div class="quote">${esc(src.evidence)}</div>
-      <div class="link-foot"><span class="verdict pass" title="${esc(ansText(lr?.answer?.answer))}">Answer after correction ${esc(fmtAnswer(lr?.answer?.answer))} · right</span></div></li>
-    <li class="link focus"><span class="k"><span class="n">3</span>Stored lesson <span class="tag">${esc(l.id)}</span></span><span class="t">${esc(l.title)}</span>
-      <span class="small"><span class="muted">Not when:</span> ${esc(l.not_when)}</span></li>
-    <li class="link"><span class="k"><span class="n">4</span>Later question · not told again</span>
-      ${used ? `<span class="small">${esc(used.task_id)}: ${esc(R.tasks[used.task_id]?.prompt)}</span><div class="link-compare"><div class="compare-row"><span class="verdict ${used.correct ? "pass" : "fail"}" title="${esc(ansText(used.answer?.answer))}">Lesson used · ${esc(fmtAnswer(used.answer?.answer))} · ${used.correct ? "right" : "wrong"}</span>${runLink(used.id, `Read run (${used.correct ? "right" : "wrong"}) →`)}</div>` : ""}
-      ${baseline ? `<div class="compare-row"><span class="verdict ${baseline.correct ? "pass" : "fail"}" title="${esc(ansText(baseline.answer?.answer))}">Memory off · ${esc(fmtAnswer(baseline.answer?.answer))} · ${baseline.correct ? "right" : "wrong"}</span>${runLink(baseline.id, `Read run (${baseline.correct ? "right" : "wrong"}) →`)}</div></div>` : used ? "</div>" : ""}
-      ${left ? `<span class="small muted">${esc(left.task_id)}: left out, “${esc(leftReason)}”</span>` : ""}</li>`;
+    <article class="sch-node sch-source" aria-label="Source mistake and correction">
+      <div class="sch-k"><span class="sch-step">01</span><span>Source · ${esc(lr?.task_id || "L1")}</span></div>
+      <p class="sch-prompt">${esc(R.tasks[lr?.task_id]?.prompt)}</p>
+      <div class="sch-row is-fault">
+        <span class="sch-row-k">First answer</span>
+        <span class="sch-row-v fail" title="${esc(ansText(fa))}">${esc(fmtAnswer(fa))} · wrong</span>
+      </div>
+      <div class="sch-quote">
+        <span class="sch-quote-k">Scripted user correction</span>
+        <p>“${esc(src.evidence)}”</p>
+      </div>
+      <div class="sch-row is-pass">
+        <span class="sch-row-k">After correction</span>
+        <span class="sch-row-v pass" title="${esc(ansText(lr?.answer?.answer))}">${esc(fmtAnswer(lr?.answer?.answer))} · right</span>
+      </div>
+      ${lr ? `<div class="sch-foot">${runLink(lr.id, `Read ${lr.task_id} transcript →`)}</div>` : ""}
+    </article>
+
+    <div class="sch-conn sch-conn-in" aria-hidden="true">
+      <svg viewBox="0 0 36 120" fill="none">
+        <path d="M2 60 H26" stroke="var(--blue)" stroke-width="1.75" stroke-dasharray="3 3"/>
+        <circle cx="4" cy="60" r="2.5" fill="var(--blue)"/>
+        <path d="M22 54 L29 60 L22 66" stroke="var(--blue)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <article class="sch-node sch-lesson" aria-label="Stored lesson ${esc(l.id)}">
+      <div class="sch-k sch-k-blue">
+        <svg class="sch-key-mark" viewBox="0 0 18 18" width="16" height="16" aria-hidden="true" fill="none">
+          <path d="M3 2.5 H12.5 V6.5 H16 V11.5 H12.5 V15.5 H3 Q1.5 15.5 1.5 14 V4 Q1.5 2.5 3 2.5Z" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="5.5" cy="6" r="1.2" fill="currentColor"/>
+        </svg>
+        <span class="sch-step is-blue">02</span>
+        <span>Stored lesson · ${esc(l.id)}</span>
+      </div>
+      <h2 class="sch-title">${esc(l.title)}</h2>
+      <dl class="sch-spec">
+        <dt>Applies when</dt>
+        <dd>${esc(l.applies_when)}</dd>
+        <dt>Not when</dt>
+        <dd>${esc(l.not_when)}</dd>
+      </dl>
+      <div class="sch-foot"><a class="linkish" href="#memory">All ${esc((R.lessons || []).length)} stored lessons →</a></div>
+    </article>
+
+    <div class="sch-conn sch-conn-fork" aria-hidden="true">
+      <svg viewBox="0 0 56 260" fill="none" preserveAspectRatio="none">
+        <path d="M2 124 C24 124 24 72 54 72" stroke="var(--verified)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+        <path d="M22 65 H32 M22 79 H32" stroke="var(--verified)" stroke-width="1.75" vector-effect="non-scaling-stroke"/>
+        <path d="M2 136 C20 136 22 194 38 194" stroke="var(--blue)" stroke-width="1.75" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+        <path d="M43 178 V210 M49 184 V204" stroke="var(--muted)" stroke-width="1.75" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+
+    <div class="sch-outcomes" aria-label="Selective transfer on held-out questions">
+      ${used ? `<article class="sch-outcome is-used">
+        <div class="sch-out-head">
+          <span class="sch-k"><span class="sch-step is-pass">03a</span><span>${esc(usedLabel)}</span></span>
+          <span class="sch-state pass">${esc(l.id)} used</span>
+        </div>
+        <p class="sch-prompt">${esc(R.tasks[used.task_id]?.prompt)}</p>
+        <div class="sch-compare">
+          <div class="sch-comp-row">
+            <div class="sch-comp-main"><span class="sch-comp-k">Adaptive</span><span class="verdict ${used.correct ? "pass" : "fail"}" title="${esc(ansText(used.answer?.answer))}">${esc(fmtAnswer(used.answer?.answer))} · ${used.correct ? "right" : "wrong"}</span></div>
+            ${runLink(used.id, "Read run →")}
+          </div>
+          ${baseline ? `<div class="sch-comp-row">
+            <div class="sch-comp-main"><span class="sch-comp-k">Memory off</span><span class="verdict ${baseline.correct ? "pass" : "fail"}" title="${esc(ansText(baseline.answer?.answer))}">${esc(fmtAnswer(baseline.answer?.answer))} · ${baseline.correct ? "right" : "wrong"}</span></div>
+            ${runLink(baseline.id, "Read baseline →")}
+          </div>` : ""}
+        </div>
+      </article>` : ""}
+
+      ${left ? `<article class="sch-outcome is-left">
+        <div class="sch-out-head">
+          <span class="sch-k"><span class="sch-step">03b</span><span>${esc(leftLabel)}</span></span>
+          <span class="sch-state muted">${esc(l.id)} left out</span>
+        </div>
+        <p class="sch-prompt">${esc(R.tasks[left.task_id]?.prompt)}</p>
+        ${leftReason ? `<p class="sch-reason">“${esc(leftReason)}”</p>` : ""}
+        <div class="sch-compare">
+          <div class="sch-comp-row">
+            <div class="sch-comp-main"><span class="sch-comp-k">Adaptive</span><span class="verdict ${left.correct ? "pass" : "fail"}" title="${esc(ansText(left.answer?.answer))}">${esc(fmtAnswer(left.answer?.answer))} · ${left.correct ? "right" : "wrong"}</span></div>
+            ${runLink(left.id, "Read run →")}
+          </div>
+        </div>
+      </article>` : ""}
+    </div>`;
 }
 
 function renderHeadline() {
@@ -248,13 +328,16 @@ function renderHeadline() {
     return { c, correct: runs.filter((x) => x.correct).length, runs: runs.length };
   }).sort((a, b) => b.correct - a.correct || lflRank[a.c] - lflRank[b.c]);
 
-  $("#headline").innerHTML = lflRows.map((d) => `<li class="${["adaptive", "full", "notes"].includes(d.c) ? "matched" : ""}">
+  $("#headline").innerHTML = lflRows.map((d) => {
+    const cls = d.c === "adaptive" ? "lead" : ["full", "notes"].includes(d.c) ? "matched" : "zero";
+    return `<li class="${cls}">
       <span class="bar-label">${esc(lflLabel[d.c] || COND[d.c])}</span><span class="bar-fig">${d.correct}/${d.runs}</span>
-      <span class="bar" aria-hidden="true"><span style="width:${d.runs ? (100 * d.correct / d.runs).toFixed(1) : 0}%"></span></span></li>`).join("");
+      <span class="bar" aria-hidden="true"><span style="width:${d.runs ? (100 * d.correct / d.runs).toFixed(1) : 0}%"></span></span></li>`;
+  }).join("");
 
   const lflCount = lflTasks.length;
   const reps = R.meta?.reps || 2;
-  $("#result-scope").textContent = `The revenue rule was shared across the learning tracks and listed in curated notes · ${lflCount} new questions × ${reps} runs · no hints`;
+  $("#result-scope").textContent = `Revenue rule shared across learning tracks and listed in curated notes · ${lflCount} new questions × ${reps} runs · no hints`;
 
   const allRows = ORDER.filter((c) => t[c]).map((c) => ({ c, ...t[c] }))
     .sort((a, b) => b.correct - a.correct || lflRank[a.c] - lflRank[b.c]);
@@ -262,7 +345,7 @@ function renderHeadline() {
   if (allEl) {
     allEl.innerHTML = allRows.map((d) => {
       const star = d.c === "adaptive" ? "*" : "";
-      return `<li><span class="pa-label">${esc(COND[d.c])}</span><span class="pa-fig">${d.correct}/${d.runs}${star}</span></li>`;
+      return `<li class="${d.c === "adaptive" ? "is-lead" : ""}"><span class="pa-label">${esc(COND[d.c])}</span><span class="pa-fig">${d.correct}/${d.runs}${star}</span></li>`;
     }).join("");
   }
 
@@ -270,35 +353,35 @@ function renderHeadline() {
   if (a && o) {
     const tok = Math.round(100 * ((a.mean_input_tokens + a.mean_overhead_input_tokens) / o.mean_input_tokens - 1));
     const sec = (a.mean_seconds + a.mean_overhead_seconds - o.mean_seconds).toFixed(0);
-    $("#result-cost").textContent = `Dataset: UCI Online Retail (541,909 retail line items across 25,900 invoices). Same model and tools in every condition; adaptive selection added ${tok}% input tokens and ${sec} s/task vs memory off.`;
+    $("#result-cost").textContent = `UCI Online Retail (541,909 line items, 25,900 invoices). Same model and tools across conditions; adaptive selection added ${tok}% input tokens and ${sec} s/task vs memory off.`;
   }
-  $("#result-caveat").innerHTML = `*Not a ranking: only the adaptive track got one learning task wrong and was told the complete-months rule that one test question needs, and curated notes hold all four rules. <a href="#per-question">See every question and run</a> · <a href="#method-limits">Method and limits</a>`;
+  $("#result-caveat").innerHTML = `*Not a ranking: only the adaptive track missed one learning task and received the complete-months rule that T4 needs, and curated notes hold all four rules. <a href="#per-question">See every question and run</a> · <a href="#method-limits">Method and limits</a>`;
   $("#replay-note").textContent = STATIC
-    ? "Interactive replay of recorded pilot runs (4 learning tasks, 6 held-out questions × 2 runs)."
-    : "Overview, Memory and Evaluation replay recorded runs. Only the Live run tab runs a model, on this machine.";
+    ? "Recorded pilot · 4 learning tasks, 6 held-out questions × 2 runs"
+    : "Overview, Memory and Evaluation replay recorded runs; only Live run calls a model";
 }
 
 /* ---------- memory ---------- */
 function renderMemory() {
   $("#lessons").innerHTML = R.lessons.map((l) => lessonCard(l)).join("");
-  $("#provenance-note").textContent = "Lessons marked “user feedback” must quote a turn the workflow recorded as user feedback, not the task prompt, injected lessons, assistant text or tool output. That structural check was added after this pilot. A read-only audit of the recording found the quotes of both user-feedback lessons (L-001, L-007) inside the scripted feedback turns.";
+  $("#provenance-note").textContent = "Lessons marked “User feedback” must quote a turn recorded as user feedback, not the task prompt, injected lessons, assistant text or tool output. That structural check was added after this pilot; a read-only audit of the recording found both user-feedback quotes (L-001, L-007) inside the scripted feedback turns.";
   const rows = R.runs.filter((r) => r.kind === "learning");
   const tracks = ["off", "native", "adaptive"];
   const tids = [...new Set(rows.map((r) => r.task_id))].sort();
   const trackName = { off: "No memory", native: "Claude Code auto memory", adaptive: "Adaptive memory" };
   $("#learning").innerHTML = `<table class="learning-table"><thead><tr><th scope="col">Task</th>${tracks.map((t) => `<th scope="col">${trackName[t]}</th>`).join("")}</tr></thead><tbody>${tids.map((tid) => `
-    <tr><th scope="row"><span class="tag">${esc(tid)}</span><div class="probe">${esc(R.tasks[tid]?.prompt)}</div></th>${tracks.map((t) => {
+    <tr><th scope="row"><span class="id-code">${esc(tid)}</span><div class="probe">${esc(R.tasks[tid]?.prompt)}</div></th>${tracks.map((t) => {
       const r = rows.find((x) => x.task_id === tid && x.condition === t);
       if (!r) return "<td></td>";
-      const txt = r.first_try_correct ? "right first try" : r.correct ? `right after ${r.corrections} correction${r.corrections > 1 ? "s" : ""}` : "wrong";
+      const txt = r.first_try_correct ? "right first try" : r.correct ? `right after ${plural(r.corrections, "correction")}` : "wrong";
       const mkCls = r.first_try_correct ? "p" : r.correct ? "c" : "f";
-      return `<td><span class="m-label">${esc(trackName[t])}</span><button type="button" class="cell cell-chip" data-run="${esc(r.id)}" aria-label="${esc(`${tid}, ${trackName[t]}: ${txt}. Open transcript`)}"><span class="mk ${mkCls}"></span><span>${txt}</span></button></td>`;
+      return `<td><span class="m-label">${esc(trackName[t])}</span><button type="button" class="cell cell-chip" data-run="${esc(r.id)}" aria-label="${esc(`${tid}, ${trackName[t]}: ${txt}. Open transcript`)}"><span class="mk ${mkCls}"></span><span>${esc(txt)}</span></button></td>`;
     }).join("")}</tr>`).join("")}</tbody></table>`;
   const files = Object.entries(R.native_memory || {});
   const v = R.meta?.claude_code_version ? `Claude Code ${esc(R.meta.claude_code_version.replace(/\s*\(Claude Code\)/, ""))}` : "Claude Code";
   $("#native").innerHTML = files.length
     ? files.map(([n, c]) => `<div class="mono">${esc(n)}</div><pre>${esc(c)}</pre>`).join("")
-    : `<div class="native-head"><span class="tag">0 files written</span><span class="muted small">Observed in headless pilot · ${v}</span></div><p class="native-copy"><b>Nothing.</b> In this pilot (headless runs, ${v}, model ${esc(R.meta?.model_alias || "")}) the auto memory wrote no file during the four learning tasks, including the one user correction its track received. Its test results equal memory off. This is what was observed in one pilot, not a statement about how the product behaves in general.</p>`;
+    : `<div class="native-head"><span class="id-code">0 files observed</span><span class="muted small">Observed in headless pilot · ${v}</span></div><p class="native-copy"><b>Nothing.</b> In this pilot (headless runs, ${v}, model ${esc(R.meta?.model_alias || "")}) we found no auto-memory files at the expected path after four learning tasks and one correction. We did not independently confirm activation. Results matched memory off in this configuration.</p>`;
 }
 
 /* ---------- evaluation ---------- */
@@ -320,36 +403,36 @@ function renderEval() {
   const conds = ORDER.filter((c) => t[c]);
   const tids = Object.keys(R.summary.matrix || {}).sort();
   const scopeTag = (tid) => {
-    if (tid === "T1" || tid === "T5") return `<span class="scope-badge shared">Shared rule</span>`;
-    if (tid === "T4") return `<span class="scope-badge unequal">Unequal info</span>`;
+    if (tid === "T1" || tid === "T5") return `<span class="scope-note shared">Shared rule</span>`;
+    if (tid === "T4") return `<span class="scope-note unequal">Unequal info</span>`;
     return "";
   };
   $("#matrix").innerHTML = `<table class="matrix"><thead><tr><th scope="col">Question</th>${conds.map((c) => `<th scope="col" class="${c === "adaptive" ? "is-adaptive" : ""}">${esc(COND[c])}</th>`).join("")}</tr></thead><tbody>${tids.map((tid) => `
-    <tr><th scope="row"><div class="q-head"><span class="tag">${esc(tid)}</span>${scopeTag(tid)}</div><div class="q-text">${esc(R.tasks[tid]?.prompt)}</div><div class="probe">${esc(R.tasks[tid]?.probes)}</div><div class="probe mono" title="${esc(ansText(R.tasks[tid]?.expected?.value))}">expected ${esc(fmtAnswer(R.tasks[tid]?.expected?.value))}</div></th>${conds.map((c) => `<td class="${c === "adaptive" ? "is-adaptive" : ""}"><span class="m-label">${esc(COND[c])}</span><div class="cells">${(R.summary.matrix[tid][c] || []).map((x) => {
+    <tr><th scope="row"><div class="q-head"><span class="id-code">${esc(tid)}</span>${scopeTag(tid)}</div><div class="q-text">${esc(R.tasks[tid]?.prompt)}</div><div class="probe">${esc(R.tasks[tid]?.probes)}</div><div class="probe mono" title="${esc(ansText(R.tasks[tid]?.expected?.value))}">expected ${esc(fmtAnswer(R.tasks[tid]?.expected?.value))}</div></th>${conds.map((c) => `<td class="${c === "adaptive" ? "is-adaptive" : ""}"><span class="m-label">${esc(COND[c])}</span><div class="cells">${(R.summary.matrix[tid][c] || []).map((x) => {
       const disp = x.correct ? "right" : fmtAnswer(x.answer).slice(0, 18);
-      return `<button type="button" class="cell cell-chip ${x.correct ? "is-pass" : "is-fail"}" data-run="${esc(x.run)}" title="${esc(ansText(x.answer))}" aria-label="${esc(`${tid}, ${COND[c]}, run ${runNumber(x.run)}: ${x.correct ? "right" : "wrong, answered " + ansText(x.answer)}. Open transcript`)}"><span class="mk ${x.correct ? "p" : "f"}"></span><span class="run-no">Run ${esc(runNumber(x.run))}</span><span class="cell-val">${esc(disp)}</span></button>`;
+      return `<button type="button" class="cell cell-chip ${x.correct ? "is-pass" : "is-fail"}" data-run="${esc(x.run)}" title="${esc(ansText(x.answer))}" aria-label="${esc(`${tid}, ${COND[c]}, run ${runNumber(x.run)}: ${x.correct ? "right" : "wrong, answered " + ansText(x.answer)}. Open transcript`)}"><span class="mk ${x.correct ? "p" : "f"}"></span><span class="run-no">R${esc(runNumber(x.run))}</span><span class="cell-val">${esc(disp)}</span></button>`;
     }).join("")}</div></td>`).join("")}</tr>`).join("")}</tbody></table>`;
   const ad = R.runs.filter((r) => r.kind === "test" && r.condition === "adaptive" && r.id.endsWith("-r1"));
   $("#selections").innerHTML = ad.map((r) => {
     const sel = r.selections.filter((s) => s.selected), out = r.selections.filter((s) => !s.selected);
-    const tags = (xs) => xs.map((s) => `<span class="tag">${esc(s.lesson_id)}</span>`).join(" ") || `<span class="muted">none</span>`;
-    return `<div class="sel"><div class="row"><span class="tag">${esc(r.task_id)}</span><span class="verdict ${r.correct ? "pass" : "fail"}">${r.correct ? "right" : "wrong"}</span><span class="spacer"></span><button type="button" class="cell sel-open" data-run="${esc(r.id)}">Run ${esc(runNumber(r))} transcript →</button></div>
+    const tags = (xs) => xs.map((s) => `<span class="id-code">${esc(s.lesson_id)}</span>`).join(" ") || `<span class="muted">none</span>`;
+    return `<div class="sel"><div class="row"><span class="id-code">${esc(r.task_id)}</span><span class="verdict ${r.correct ? "pass" : "fail"}">${r.correct ? "right" : "wrong"}</span><span class="spacer"></span><button type="button" class="linkish sel-open" data-run="${esc(r.id)}">Run ${esc(runNumber(r))} transcript →</button></div>
       <div class="q">${esc(R.tasks[r.task_id]?.prompt)}</div>
       <div class="sel-line"><span class="sel-k">Used</span><span class="sel-tags">${tags(sel)}</span></div>
       <div class="sel-line out"><span class="sel-k">Left out</span><span class="sel-tags">${tags(out)}</span></div>
-      <details class="more"><summary>Reasons</summary><ul>${sel.map((s) => `<li><span class="tag">${esc(s.lesson_id)}</span><span>${esc(s.reason)}</span></li>`).join("")}
-      ${out.map((s) => `<li class="out"><span class="tag">${esc(s.lesson_id)}</span><span>${esc(s.reason)}</span></li>`).join("")}</ul></details></div>`;
+      <details class="more"><summary>Reasons</summary><ul>${sel.map((s) => `<li><span class="id-code">${esc(s.lesson_id)}</span><span>${esc(s.reason)}</span></li>`).join("")}
+      ${out.map((s) => `<li class="out"><span class="id-code">${esc(s.lesson_id)}</span><span>${esc(s.reason)}</span></li>`).join("")}</ul></details></div>`;
   }).join("");
   const runs = R.summary.test?.adaptive?.runs || 0;
   $("#limits").innerHTML = `
     <ul class="limits-short">
-      <li>Tasks, user feedback and expected answers were committed before any run</li>
+      <li>The private task definition predates the recorded runs. No public preregistration is available</li>
       <li>Small pilot: ${runs} runs per condition, one dataset, one model. No general performance or cost claim</li>
       <li>Conditions did not receive equal information (see above). The headline numbers are not a ranking of memory designs</li>
       <li>Isolation is partial, not a sandbox. The leakage scan of every transcript found 0 hits in this run</li>
     </ul>
     <details class="more"><summary>Full method and limits</summary>
-    <p><b>What was fixed in advance.</b> Four learning tasks with scripted user feedback and six held-out test questions with reference SQL and expected answers were committed before any evaluation run. The answer key is recomputed from the SQL by a script.</p>
+    <p><b>What was fixed in advance.</b> Four learning tasks with scripted user feedback and six held-out test questions with reference SQL and expected answers were fixed in the private repository before the recorded runs. The answer key is recomputed from the SQL by a script.</p>
     <p><b>Isolation, partial.</b> Each run starts in an empty folder outside the repository, holding only the database and the public data dictionary. Claude Code permission rules deny its file tools and simple Bash reads on the repository, but the agent has Bash as the local user, so a script it writes could still read other files. This is not a sandbox. Every transcript was therefore scanned for references to the repository and the answer key: 0 hits in this run, and tool calls touched only the run folder, the shared read-only database and the agent's own scratch scripts. Memory is frozen during the test phase: native memory is restored from its post-learning snapshot before each run and the adaptive store is not written.</p>
     <p><b>Conditions.</b> Memory off: no prior context. Full context: the four plain-track learning transcripts pasted in, with each tool result cut to 400 characters and file contents the agent wrote cut to 600; that track received only the revenue correction. Curated notes: the four scripted feedback messages, copied by the author, an upper-bound control. Claude Code auto memory: the built-in memory after the same learning tasks; that track also received only the revenue correction. Adaptive memory: lessons selected per task by this system; its track received the revenue and the complete-months corrections.</p>
     <ul>
@@ -368,8 +451,8 @@ document.addEventListener("click", (e) => {
   if (a) { e.preventDefault(); openTranscript(a.dataset.run, a); }
 });
 
-/* Keep a focused matrix cell clear of any sticky column and the sticky top bar. */
-$("#matrix").addEventListener("focusin", (e) => {
+/* Keep a focused matrix cell clear of any sticky column and sticky header. */
+$("#matrix")?.addEventListener("focusin", (e) => {
   const btn = e.target.closest(".cell");
   if (!btn) return;
   const wrap = e.currentTarget;
@@ -381,7 +464,7 @@ $("#matrix").addEventListener("focusin", (e) => {
     if (b.left - pad < stickyRight) wrap.scrollLeft -= stickyRight - b.left + pad;
     else if (b.right + pad > w.right) wrap.scrollLeft += b.right + pad - w.right;
   }
-  const topBar = document.querySelector(".top")?.getBoundingClientRect().bottom ?? 0;
+  const topBar = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
   const r = btn.getBoundingClientRect();
   if (r.top - pad < topBar) window.scrollBy(0, r.top - pad - topBar);
   else if (r.bottom + pad > innerHeight) window.scrollBy(0, r.bottom + pad - innerHeight);

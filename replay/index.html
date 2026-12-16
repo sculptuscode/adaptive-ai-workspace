@@ -2,10 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121619">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f1f6fb">
 <title>Adaptive AI Workspace</title>
 <meta name="description" content="An agent memory that learns reusable lessons from completed tasks, with evidence, and applies them only where they fit. Replay of a recorded pilot evaluation.">
 <link rel="stylesheet" href="style.css">
@@ -14,7 +13,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-inner">
-    <a class="wordmark" href="#overview"><span class="mark" aria-hidden="true"></span>Adaptive AI Workspace</a>
+    <a class="wordmark" href="#overview">Adaptive AI Workspace</a>
     <nav class="tabs" aria-label="Sections">
       <a href="#overview" data-tab="overview">Overview</a>
       <a href="#memory" data-tab="memory">Memory</a>
@@ -26,75 +25,80 @@
 
 <main id="main">
   <section id="overview" class="view" aria-labelledby="h-overview">
-    <div class="hero">
-      <div class="hero-text">
-        <h1 id="h-overview">An agent that remembers what you corrected</h1>
-        <p class="lede">Users correct a coding agent, and the next session makes the same mistake again. This memory layer turns finished tasks into lessons with evidence, and applies each one only when it fits the next task.</p>
-        <div class="actions">
-          <a class="btn primary" href="#evaluation">See the evaluation</a>
-          <a class="btn" href="#memory">See what it learned</a>
-        </div>
-        <p class="replay-note small muted" id="replay-note"></p>
+    <div id="story" class="story-band">
+      <div class="story-intro">
+        <p class="figure-label">Fig. 1 &nbsp;/&nbsp; Recorded pilot · L-001 trace</p>
+        <h1 id="h-overview">When does a revenue rule apply?</h1>
+        <p class="lede">The agent used the correction for German revenue and left it out when counting Irish customers.</p>
       </div>
-      <div class="result-panel" aria-labelledby="result-title">
-        <div class="result-head"><h2 id="result-title">Shared revenue-rule tasks</h2><span class="muted small" id="result-scope"></span></div>
+      <div id="chain" class="schematic" aria-label="L-001 correction and selective transfer diagram"></div>
+      <div class="story-links">
+        <a class="action-primary" href="#evaluation">See evaluation <span aria-hidden="true">→</span></a>
+        <a href="#memory">Inspect lessons</a>
+        <span class="replay-note" id="replay-note"></span>
+      </div>
+    </div>
+
+    <div class="results-band" aria-labelledby="result-title">
+      <div class="results-col">
+        <p class="figure-label">Like-for-like · T1 and T5</p>
+        <h2 id="result-title">Shared revenue-rule tasks</h2>
+        <p class="muted small" id="result-scope"></p>
         <ol id="headline" class="bars"></ol>
-        <div class="pilot-all" aria-labelledby="pilot-all-title">
-          <div class="pilot-all-head"><h3 id="pilot-all-title">All 6 held-out questions · 12 runs</h3><span class="muted small">one question had unequal feedback</span></div>
-          <ul id="headline-all" class="pilot-all-list"></ul>
-        </div>
-        <p class="small muted" id="result-cost"></p>
+      </div>
+      <div class="results-col results-secondary" aria-labelledby="pilot-all-title">
+        <p class="figure-label">Full pilot · 12 runs per condition</p>
+        <h3 id="pilot-all-title">All 6 held-out questions · 12 runs</h3>
+        <p class="muted small">One question (T4) had unequal feedback across learning tracks</p>
+        <ul id="headline-all" class="pilot-all-list"></ul>
+        <p class="small muted results-meta" id="result-cost"></p>
         <p class="small caveat" id="result-caveat"></p>
       </div>
     </div>
-
-    <div class="section-head story-head">
-      <h2 id="story">One correction, end to end</h2>
-      <p class="muted" id="chain-caption"></p>
-    </div>
-    <ol id="chain" class="chain" aria-labelledby="story"></ol>
   </section>
 
   <section id="memory" class="view" aria-labelledby="h-memory" hidden>
-    <div class="section-head">
+    <div class="section-head first">
+      <p class="figure-label">Memory · 8 lessons</p>
       <h2 id="h-memory">What the system learned</h2>
-      <p class="muted">Lessons extracted from the four recorded learning tasks. Nothing was written to memory by hand</p>
+      <p class="muted">Extracted from the four recorded learning tasks. Nothing was written to memory by hand.</p>
     </div>
     <div id="lessons" class="lessons"></div>
     <p class="muted small note" id="provenance-note"></p>
 
     <div class="section-head">
       <h2>Learning tasks</h2>
-      <p class="muted">The same four tasks and the same scripted user feedback were given to three tracks. Feedback is sent only when an answer is wrong, so tracks that answered right first time were told less</p>
+      <p class="muted">The same four tasks and scripted feedback ran across three tracks. Feedback was sent only after a wrong answer, so tracks that passed first try received less information.</p>
     </div>
     <div id="learning" class="table-wrap" role="region" aria-label="Learning tasks by track" tabindex="0"></div>
 
     <div class="section-head">
       <h2>Claude Code built-in memory, for comparison</h2>
-      <p class="muted">What the native auto memory kept after the same four learning tasks</p>
+      <p class="muted">What native auto memory stored after the same four learning tasks.</p>
     </div>
     <div id="native" class="native"></div>
   </section>
 
   <section id="evaluation" class="view" aria-labelledby="h-evaluation" hidden>
-    <div class="section-head">
+    <div class="section-head first">
+      <p class="figure-label">Held-out evaluation · 5 conditions</p>
       <h2 id="h-evaluation">Held-out test results</h2>
       <p class="muted" id="eval-caption"></p>
     </div>
     <div id="eval-table" class="table-wrap" role="region" aria-label="Results per condition" tabindex="0"></div>
-    <p class="muted small note">“Would need a correction” counts test runs that ended wrong. No correction was given at test time. Memory overhead is the extra lesson-selection call</p>
+    <p class="muted small note">“Would need a correction” counts test runs that ended wrong. No correction was given at test time. Memory overhead is the extra lesson-selection call.</p>
     <div class="read-first" id="read-first"></div>
 
     <div class="section-head" id="per-question">
-      <h2>Per question</h2>
-      <p class="muted">Each question ran twice per condition (Run 1, Run 2). Select a run to read its recorded transcript (condensed, not the raw session)</p>
+      <h2>Per-question results</h2>
+      <p class="muted">Each question ran twice per condition (Run 1, Run 2). Select any run to inspect its condensed recorded transcript.</p>
     </div>
-    <p class="scroll-hint small muted" aria-hidden="true">Swipe sideways to compare conditions. The question column stays in place.</p>
+    <p class="scroll-hint small muted" aria-hidden="true">Scroll horizontally to compare conditions; the question column stays pinned.</p>
     <div id="matrix" class="table-wrap" role="region" aria-label="Results per question and condition" tabindex="0"></div>
 
     <div class="section-head">
       <h2>Which lessons the adaptive system used</h2>
-      <p class="muted">Open a question to read why each lesson was used or left out</p>
+      <p class="muted">Open Reasons on any question to read why each lesson was selected or left out.</p>
     </div>
     <div id="selections" class="selections"></div>
 
@@ -109,7 +113,7 @@
 <dialog id="transcript" aria-labelledby="tr-title">
   <div class="dlg-head">
     <div class="dlg-title-group">
-      <span id="tr-badge" class="tr-badge" hidden></span>
+      <span id="tr-badge" class="tr-status" hidden></span>
       <h3 id="tr-title"></h3>
     </div>
     <button class="btn small dlg-close" id="tr-close" type="button">Close</button>
